@@ -865,7 +865,7 @@
 
         // Ambil daftar semua user untuk sub-sub menu Admin (hanya role 'user', tanpa admin)
         function loadAllUsersForAdmin() {
-            // 1. Tampilkan segera dari localStorage (kecuali admin)
+            // 1. Tampilkan sementara dari localStorage (kecuali admin)
             allUsersList = Object.values(accounts)
                 .filter(a => (a.role || 'user') !== 'admin')
                 .map(a => ({
@@ -876,16 +876,36 @@
                 }));
             renderAdminUsersSubmenu();
 
-            // 2. Sinkronkan dari Spreadsheet jika tersedia (kecuali admin)
+            // 2. Sinkronkan & bersihkan dari Spreadsheet (jadikan data sheet sebagai sumber utama)
             const applyServerUsers = (users) => {
                 if (!Array.isArray(users)) return;
+                const seenNames = new Set();
+                allUsersList = [];
+
                 users
                     .filter(u => (u.role || 'user') !== 'admin')
                     .forEach(u => {
-                        if (!allUsersList.some(x => x.username.toLowerCase() === String(u.username).toLowerCase())) {
+                        const cleanName = String(u.name || '').trim().toLowerCase();
+                        if (cleanName && !seenNames.has(cleanName)) {
+                            seenNames.add(cleanName);
                             allUsersList.push(u);
                         }
                     });
+
+                // Bersihkan akun user lama di localStorage yang sudah tidak ada di sheet
+                const validUsernames = new Set(allUsersList.map(u => String(u.username).toLowerCase()));
+                let accountsChanged = false;
+                Object.keys(accounts).forEach(key => {
+                    const acc = accounts[key];
+                    if ((acc.role || 'user') !== 'admin' && !validUsernames.has(String(acc.username).toLowerCase())) {
+                        delete accounts[key];
+                        accountsChanged = true;
+                    }
+                });
+                if (accountsChanged) {
+                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                }
+
                 renderAdminUsersSubmenu();
             };
 
@@ -904,7 +924,16 @@
             const container = document.getElementById('manageUsersSubmenu');
             if (!container) return;
 
-            const onlyUsers = allUsersList.filter(u => (u.role || 'user') !== 'admin');
+            // Saring hanya role 'user' dan hilangkan duplikat berdasarkan nama
+            const seen = new Set();
+            const onlyUsers = allUsersList.filter(u => {
+                if ((u.role || 'user') === 'admin') return false;
+                const key = String(u.name || '').trim().toLowerCase();
+                if (!key || seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+
             if (onlyUsers.length === 0) {
                 container.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
                 return;

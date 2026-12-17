@@ -863,25 +863,29 @@
             }
         }
 
-        // Ambil daftar semua user untuk sub-sub menu Admin
+        // Ambil daftar semua user untuk sub-sub menu Admin (hanya role 'user', tanpa admin)
         function loadAllUsersForAdmin() {
-            // 1. Tampilkan segera dari localStorage
-            allUsersList = Object.values(accounts).map(a => ({
-                username: a.username,
-                name: a.name,
-                kelas: a.kelas,
-                role: a.role || 'user'
-            }));
+            // 1. Tampilkan segera dari localStorage (kecuali admin)
+            allUsersList = Object.values(accounts)
+                .filter(a => (a.role || 'user') !== 'admin')
+                .map(a => ({
+                    username: a.username,
+                    name: a.name,
+                    kelas: a.kelas,
+                    role: a.role || 'user'
+                }));
             renderAdminUsersSubmenu();
 
-            // 2. Sinkronkan dari Spreadsheet jika tersedia
+            // 2. Sinkronkan dari Spreadsheet jika tersedia (kecuali admin)
             const applyServerUsers = (users) => {
                 if (!Array.isArray(users)) return;
-                users.forEach(u => {
-                    if (!allUsersList.some(x => x.username.toLowerCase() === String(u.username).toLowerCase())) {
-                        allUsersList.push(u);
-                    }
-                });
+                users
+                    .filter(u => (u.role || 'user') !== 'admin')
+                    .forEach(u => {
+                        if (!allUsersList.some(x => x.username.toLowerCase() === String(u.username).toLowerCase())) {
+                            allUsersList.push(u);
+                        }
+                    });
                 renderAdminUsersSubmenu();
             };
 
@@ -900,23 +904,21 @@
             const container = document.getElementById('manageUsersSubmenu');
             if (!container) return;
 
-            if (allUsersList.length === 0) {
+            const onlyUsers = allUsersList.filter(u => (u.role || 'user') !== 'admin');
+            if (onlyUsers.length === 0) {
                 container.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
                 return;
             }
 
-            container.innerHTML = allUsersList.map(u => {
-                const isActive = (managedUser && managedUser.username === u.username) || (!managedUser && currentUser === u.username);
-                const roleTag = u.role === 'admin'
-                    ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Admin</span>`
-                    : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>`;
+            container.innerHTML = onlyUsers.map(u => {
+                const isActive = managedUser && managedUser.username === u.username;
                 return `
                     <button onclick="selectUserToManage('${escapeHtml(u.username)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
                         <span class="flex items-center gap-1.5 truncate">
                             <i class="fa-solid fa-user text-[10px]"></i>
                             <span class="truncate">${escapeHtml(u.name)}</span>
                         </span>
-                        ${roleTag}
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>
                     </button>
                 `;
             }).join('');

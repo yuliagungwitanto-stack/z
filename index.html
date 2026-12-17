@@ -1616,13 +1616,26 @@
             } else {
                 profile.photo = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(profile.name.charAt(0).toUpperCase());
             }
-            // Simpan otomatis ke Sheet 'Pengguna' jika dijalankan di Google Apps Script atau GitHub Pages
+
+            // Simpan perubahan ke akun lokal & perbarui tampilan sidebar segera
+            profile.updatedAt = Date.now();
+            if (accounts[currentUser]) {
+                accounts[currentUser].name = profile.name;
+                accounts[currentUser].kelas = profile.kelas;
+                accounts[currentUser].photo = profile.photo;
+                accounts[currentUser].updatedAt = profile.updatedAt;
+                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+            }
+            renderProfile();
+            closeModal('profileModal');
+
+            // Simpan otomatis ke Sheet 'data admin' / 'data user' jika dijalankan di Google Apps Script atau GitHub Pages
             if (typeof google !== 'undefined' && google.script && google.script.run) {
-                showToast("Menyimpan profil ke Sheet Pengguna...");
+                showToast("Menyimpan profil ke Spreadsheet...");
                 google.script.run
                     .withSuccessHandler(function(res) {
                         if (res && res.success) {
-                            showToast("Profil & foto berhasil disimpan di Sheet Pengguna");
+                            showToast("Profil & foto berhasil disimpan di Spreadsheet");
                         } else {
                             showToast("Gagal menyimpan ke Sheet: " + (res ? res.message : 'Unknown error'));
                         }
@@ -1633,7 +1646,7 @@
                     })
                     .updateUserProfile(currentUser, profile.name, profile.kelas, profile.photo);
             } else if (GAS_WEB_APP_URL) {
-                showToast("Menyimpan profil ke Sheet Pengguna...");
+                showToast("Menyimpan profil ke Spreadsheet...");
                 callGasApi('updateUserProfile', {
                     username: currentUser,
                     name: profile.name,
@@ -1642,7 +1655,7 @@
                 })
                     .then(res => {
                         if (res && res.success) {
-                            showToast("Profil & foto berhasil disimpan di Sheet Pengguna");
+                            showToast("Profil & foto berhasil disimpan di Spreadsheet");
                         } else {
                             showToast("Gagal menyimpan ke Sheet: " + (res ? res.message : 'Unknown error'));
                         }

@@ -224,7 +224,7 @@
                                         <th class="px-4 py-3 text-left font-semibold border border-slate-600">Nama Mata Pelajaran</th>
                                         <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-28">Jam / Minggu</th>
                                         <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-28">Catatan</th>
-                                        <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-24">Aksi</th>
+                                        <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-36">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="subjectsTableBody" class="divide-y divide-slate-200">
@@ -465,11 +465,11 @@
         </div>
     </div>
 
-    <!-- 6. Modal Tambah Mata Pelajaran -->
+    <!-- 6. Modal Tambah / Edit Mata Pelajaran -->
     <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
             <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="font-bold text-slate-800 text-lg">Tambah Mata Pelajaran</h3>
+                <h3 id="subjectModalTitle" class="font-bold text-slate-800 text-lg">Tambah Mata Pelajaran</h3>
                 <button onclick="closeModal('addSubjectModal')" class="text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -640,6 +640,7 @@
         let audioChunks = [];
         let isRecording = false;
         let selectedCell = null;
+        let editingSubjectIndex = null;
 
         // Helper key penyimpanan per pengguna
         function getUserStorageKey(type) {
@@ -1193,9 +1194,14 @@
                         <td class="px-4 py-2.5 text-center text-slate-700 font-medium border border-slate-200">${jamCount} Jam</td>
                         <td class="px-4 py-2.5 text-center text-slate-700 font-medium border border-slate-200">${noteCount}</td>
                         <td class="px-4 py-2.5 text-center border border-slate-200">
-                            <button onclick="openNotesForSubject('${escapeHtml(subj)}')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold" title="Lihat Materi">
-                                <i class="fa-solid fa-eye mr-1"></i>Lihat
-                            </button>
+                            <div class="flex items-center justify-center gap-3">
+                                <button onclick="openEditSubjectModal(${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-semibold" title="Edit Mata Pelajaran">
+                                    <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                                </button>
+                                <button onclick="openNotesForSubject('${escapeHtml(subj)}')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold" title="Lihat Materi">
+                                    <i class="fa-solid fa-eye mr-1"></i>Lihat
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -1209,7 +1215,19 @@
 
         function openAddSubjectModal() {
             if (!requireLogin()) return;
+            editingSubjectIndex = null;
+            document.getElementById('subjectModalTitle').textContent = 'Tambah Mata Pelajaran';
             document.getElementById('newSubjectName').value = '';
+            openModal('addSubjectModal');
+            setTimeout(() => document.getElementById('newSubjectName').focus(), 100);
+        }
+
+        function openEditSubjectModal(index) {
+            if (!requireLogin()) return;
+            if (index < 0 || index >= subjects.length) return;
+            editingSubjectIndex = index;
+            document.getElementById('subjectModalTitle').textContent = 'Edit Mata Pelajaran';
+            document.getElementById('newSubjectName').value = subjects[index];
             openModal('addSubjectModal');
             setTimeout(() => document.getElementById('newSubjectName').focus(), 100);
         }
@@ -1219,6 +1237,60 @@
             if (!requireLogin()) return;
             const subject = document.getElementById('newSubjectName').value.trim();
             if (!subject) return;
+
+            if (editingSubjectIndex !== null) {
+                const oldName = subjects[editingSubjectIndex];
+                const duplicate = subjects.some((s, i) => i !== editingSubjectIndex && s.toLowerCase() === subject.toLowerCase());
+                if (duplicate) {
+                    showToast(`Mata pelajaran "${subject}" sudah ada`);
+                    return;
+                }
+
+                subjects[editingSubjectIndex] = subject;
+                localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+
+                // Ikut perbarui nama mata pelajaran di jadwal & catatan terkait
+                let scheduleChanged = false;
+                Object.keys(schedule).forEach(key => {
+                    if (schedule[key].toLowerCase() === oldName.toLowerCase()) {
+                        schedule[key] = subject;
+                        scheduleChanged = true;
+                    }
+                });
+                if (scheduleChanged) {
+                    localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+                    if (typeof google !== 'undefined' && google.script && google.script.run) {
+                        google.script.run.saveUserSchedule(profile.name, schedule);
+                    } else if (GAS_WEB_APP_URL) {
+                        callGasApi('saveUserSchedule', { userName: profile.name, scheduleObj: schedule }).catch(console.error);
+                    }
+                }
+
+                let notesChanged = false;
+                notes.forEach(n => {
+                    if (n.subject.toLowerCase() === oldName.toLowerCase()) {
+                        n.subject = subject;
+                        notesChanged = true;
+                    }
+                });
+                if (notesChanged) {
+                    localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+                }
+
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run.saveUserSubjects(profile.name, subjects);
+                } else if (GAS_WEB_APP_URL) {
+                    callGasApi('saveUserSubjects', { userName: profile.name, subjectsArr: subjects }).catch(console.error);
+                }
+
+                editingSubjectIndex = null;
+                renderSubjectsSheet();
+                renderScheduleTable();
+                renderAllNotes();
+                closeModal('addSubjectModal');
+                showToast(`Mata pelajaran berhasil diubah menjadi "${subject}"`);
+                return;
+            }
 
             if (subjects.some(s => s.toLowerCase() === subject.toLowerCase())) {
                 showToast(`Mata pelajaran "${subject}" sudah ada`);

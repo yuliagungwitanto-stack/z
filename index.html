@@ -73,6 +73,20 @@
             color: #f8fafc !important;
             border-color: #475569 !important;
         }
+        /* Style Bottom Navigation Mode HP */
+        body.dark-mode #mobileBottomNav {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.mobile-mode #mobileBottomNav {
+            display: flex !important;
+        }
+        body.mobile-mode main {
+            padding-bottom: 5.5rem !important;
+        }
+        body.mobile-mode footer {
+            padding-bottom: 5rem !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
@@ -342,6 +356,26 @@
             <footer class="mt-auto border-t border-slate-200 bg-white/80 px-4 sm:px-6 py-3 text-center">
                 <p class="text-xs text-slate-500 font-medium">by@kebek - 081329010779</p>
             </footer>
+
+            <!-- Panel Navigasi Bawah Khusus Mode HP -->
+            <nav id="mobileBottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white border-t border-slate-200 px-2 py-2 items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+                <button onclick="switchPage('beranda')" id="bnav-beranda" class="flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-indigo-600 transition">
+                    <i class="fa-solid fa-calendar-days text-lg"></i>
+                    <span class="text-[10px] font-semibold">Jadwal</span>
+                </button>
+                <button onclick="switchPage('mapel')" id="bnav-mapel" class="flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-slate-500 hover:text-indigo-600 transition">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                    <span class="text-[10px] font-medium">Mapel</span>
+                </button>
+                <button onclick="switchPage('catatan')" id="bnav-catatan" class="flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-slate-500 hover:text-indigo-600 transition">
+                    <i class="fa-solid fa-book-open text-lg"></i>
+                    <span class="text-[10px] font-medium">Catatan</span>
+                </button>
+                <button onclick="toggleSidebar()" id="bnav-menu" class="flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-slate-500 hover:text-indigo-600 transition">
+                    <i class="fa-solid fa-gear text-lg"></i>
+                    <span class="text-[10px] font-medium">Menu</span>
+                </button>
+            </nav>
         </div>
     </div>
 
@@ -923,6 +957,7 @@
 
             if (isMobile) {
                 // Aktifkan tampilan ringkas ala HP
+                document.body.classList.add('mobile-mode');
                 if (mainContainer) {
                     mainContainer.classList.add('max-w-[430px]', 'mx-auto', 'shadow-2xl', 'border-x', 'border-slate-200', 'bg-slate-50');
                 }
@@ -941,6 +976,7 @@
                 if (btnDesktop) btnDesktop.className = 'p-2 rounded-lg text-sm flex items-center justify-center transition text-slate-600 hover:text-indigo-600';
             } else {
                 // Aktifkan tampilan penuh Mode Komputer
+                document.body.classList.remove('mobile-mode');
                 if (mainContainer) {
                     mainContainer.classList.remove('max-w-[430px]', 'mx-auto', 'shadow-2xl', 'border-x', 'border-slate-200', 'bg-slate-50');
                 }
@@ -2481,6 +2517,16 @@
                 ? 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
                 : 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
 
+            // Sinkronkan status aktif pada Bottom Navigation Mode HP
+            const bnavBeranda = document.getElementById('bnav-beranda');
+            const bnavMapel = document.getElementById('bnav-mapel');
+            const bnavCatatan = document.getElementById('bnav-catatan');
+            const bActiveCls = 'flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-indigo-600 transition font-semibold';
+            const bInactiveCls = 'flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-slate-500 hover:text-indigo-600 transition font-medium';
+            if (bnavBeranda) bnavBeranda.className = page === 'beranda' ? bActiveCls : bInactiveCls;
+            if (bnavMapel) bnavMapel.className = page === 'mapel' ? bActiveCls : bInactiveCls;
+            if (bnavCatatan) bnavCatatan.className = page === 'catatan' ? bActiveCls : bInactiveCls;
+
             if (page === 'beranda') {
                 document.getElementById('pageSubtitle').textContent = 'Jadwal Mata Pelajaran Mingguan';
             } else if (page === 'mapel') {
@@ -2491,8 +2537,11 @@
                 renderAllNotes();
             }
 
-            // Tutup sidebar di mobile setelah klik menu
-            if (window.innerWidth < 1024) toggleSidebar();
+            // Tutup sidebar di mobile setelah klik menu (hanya jika sidebar sedang terbuka)
+            const sidebarEl = document.getElementById('sidebar');
+            if ((window.innerWidth < 1024 || document.body.classList.contains('mobile-mode')) && sidebarEl && !sidebarEl.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
         }
 
         // Utilitas Modal & Sidebar

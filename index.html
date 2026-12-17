@@ -112,10 +112,19 @@
                                 <!-- Dirender oleh JS -->
                             </div>
                         </div>
-                        <button onclick="openScheduleModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">
-                            <i class="fa-solid fa-calendar-plus w-4 text-center"></i>
-                            <span>Input / Atur Jadwal</span>
-                        </button>
+                        <div>
+                            <button onclick="toggleManageScheduleSubmenu()" id="nav-jadwal-sub" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">
+                                <span class="flex items-center gap-2.5">
+                                    <i class="fa-solid fa-calendar-plus w-4 text-center"></i>
+                                    <span>Input / Atur Jadwal</span>
+                                </span>
+                                <i id="jadwalSubChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 hidden"></i>
+                            </button>
+                            <!-- Sub-sub menu daftar nama user untuk Jadwal (khusus Admin) -->
+                            <div id="manageScheduleUsersSubmenu" class="hidden pl-6 pr-1 py-1 space-y-1">
+                                <!-- Dirender oleh JS -->
+                            </div>
+                        </div>
                         <button onclick="logoutUser()" id="sub-logout-btn" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
                             <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
                             <span>Keluar (Logout)</span>
@@ -822,10 +831,14 @@
 
             const chevron = document.getElementById('mapelSubChevron');
             if (chevron) chevron.classList.toggle('hidden', !isAdmin);
+            const jadwalChevron = document.getElementById('jadwalSubChevron');
+            if (jadwalChevron) jadwalChevron.classList.toggle('hidden', !isAdmin);
             if (!isAdmin) {
                 managedUser = null;
                 const sub = document.getElementById('manageUsersSubmenu');
                 if (sub) sub.classList.add('hidden');
+                const subJadwal = document.getElementById('manageScheduleUsersSubmenu');
+                if (subJadwal) subJadwal.classList.add('hidden');
                 const banner = document.getElementById('adminManageBanner');
                 if (banner) banner.classList.add('hidden');
             } else {
@@ -842,6 +855,22 @@
             }
             const sub = document.getElementById('manageUsersSubmenu');
             const chevron = document.getElementById('mapelSubChevron');
+            sub.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
+            if (!sub.classList.contains('hidden')) {
+                loadAllUsersForAdmin();
+            }
+        }
+
+        // Toggle sub-sub menu Input / Atur Jadwal
+        function toggleManageScheduleSubmenu() {
+            if (!requireLogin()) return;
+            if (profile.role !== 'admin') {
+                openScheduleModal();
+                return;
+            }
+            const sub = document.getElementById('manageScheduleUsersSubmenu');
+            const chevron = document.getElementById('jadwalSubChevron');
             sub.classList.toggle('hidden');
             if (chevron) chevron.classList.toggle('rotate-180');
             if (!sub.classList.contains('hidden')) {
@@ -908,7 +937,7 @@
 
         function renderAdminUsersSubmenu() {
             const container = document.getElementById('manageUsersSubmenu');
-            if (!container) return;
+            const scheduleContainer = document.getElementById('manageScheduleUsersSubmenu');
 
             // Saring hanya role 'user' dan hilangkan duplikat berdasarkan nama
             const seen = new Set();
@@ -920,30 +949,55 @@
                 return true;
             });
 
-            if (onlyUsers.length === 0) {
-                container.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
-                return;
+            if (container) {
+                if (onlyUsers.length === 0) {
+                    container.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
+                } else {
+                    container.innerHTML = onlyUsers.map(u => {
+                        const isActive = managedUser && managedUser.username === u.username;
+                        return `
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', 'mapel')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
+                                <span class="flex items-center gap-1.5 truncate">
+                                    <i class="fa-solid fa-user text-[10px]"></i>
+                                    <span class="truncate">${escapeHtml(u.name)}</span>
+                                </span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
             }
 
-            container.innerHTML = onlyUsers.map(u => {
-                const isActive = managedUser && managedUser.username === u.username;
-                return `
-                    <button onclick="selectUserToManage('${escapeHtml(u.username)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
-                        <span class="flex items-center gap-1.5 truncate">
-                            <i class="fa-solid fa-user text-[10px]"></i>
-                            <span class="truncate">${escapeHtml(u.name)}</span>
-                        </span>
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>
-                    </button>
-                `;
-            }).join('');
+            if (scheduleContainer) {
+                if (onlyUsers.length === 0) {
+                    scheduleContainer.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
+                } else {
+                    scheduleContainer.innerHTML = onlyUsers.map(u => {
+                        const isActive = managedUser && managedUser.username === u.username;
+                        return `
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', 'jadwal')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
+                                <span class="flex items-center gap-1.5 truncate">
+                                    <i class="fa-solid fa-user text-[10px]"></i>
+                                    <span class="truncate">${escapeHtml(u.name)}</span>
+                                </span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
         }
 
-        function selectUserToManage(username) {
+        function selectUserToManage(username, targetSection = 'mapel') {
             if (!requireLogin() || profile.role !== 'admin') return;
             if (username === currentUser) {
                 exitAdminManageMode();
-                switchPage('mapel');
+                if (targetSection === 'jadwal') {
+                    switchPage('beranda');
+                    openScheduleModal();
+                } else {
+                    switchPage('mapel');
+                }
                 return;
             }
 
@@ -965,7 +1019,12 @@
                 renderSubjectsSheet();
                 renderScheduleTable();
                 renderAllNotes();
-                switchPage('mapel');
+                if (targetSection === 'jadwal') {
+                    switchPage('beranda');
+                    openScheduleModal();
+                } else {
+                    switchPage('mapel');
+                }
                 showToast(`Mengelola data milik ${target.name}`);
             };
 

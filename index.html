@@ -32,6 +32,47 @@
         .custom-scroll::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        /* Style Mode Gelap */
+        body.dark-mode {
+            background-color: #0f172a !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode aside,
+        body.dark-mode header,
+        body.dark-mode footer,
+        body.dark-mode .bg-white,
+        body.dark-mode .bg-white\/90,
+        body.dark-mode .bg-white\/80 {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-100 {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-slate-700,
+        body.dark-mode .text-slate-600 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-300 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #475569 !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
@@ -145,7 +186,7 @@
             <!-- Footer Sidebar -->
             <div class="p-4 border-t border-slate-100 text-center">
                 <p class="text-xs text-slate-400 font-medium">&copy; 2026 BUKU PELAJARAN</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Data tersimpan otomatis di browser</p>
+                <p class="text-[11px] text-slate-500 font-medium mt-0.5">by@kebek - 081329010779</p>
             </div>
         </aside>
 
@@ -161,9 +202,28 @@
                     <div>
                         <h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
                             <i class="fa-solid fa-book text-indigo-600"></i>
-                            BUKU PELAJARAN
+                            <span>BUKU PELAJARAN</span>
                         </h1>
                         <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-500">Jadwal Mata Pelajaran Mingguan</p>
+                    </div>
+                </div>
+                <!-- Switcher Mode Tampilan (HP / Komputer) & Mode Gelap/Terang -->
+                <div class="flex items-center gap-2 shrink-0 ml-auto">
+                    <button id="btnThemeToggle" onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 hover:text-indigo-600 text-sm flex items-center justify-center transition">
+                        <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                    </button>
+                    <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="btnModeMobile" onclick="setViewMode('mobile')" title="Mode HP" class="p-2 rounded-lg text-sm flex items-center justify-center transition text-slate-600 hover:text-indigo-600">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </button>
+                        <button id="btnModeDesktop" onclick="setViewMode('desktop')" title="Mode Komputer" class="p-2 rounded-lg text-sm flex items-center justify-center transition bg-indigo-600 text-white shadow-sm">
+                            <i class="fa-solid fa-desktop"></i>
+                        </button>
+                    </div>
+                    <!-- Jam dan Tanggal Berjalan (Paling Pinggir Kanan) -->
+                    <div id="liveClockContainer" class="text-right pl-2.5 border-l border-slate-200 leading-tight shrink-0">
+                        <div id="liveClock" class="text-xs sm:text-sm font-bold text-slate-800 font-mono tracking-tight">00:00:00</div>
+                        <div id="liveDate" class="text-[10px] sm:text-xs font-medium text-slate-500">Memuat tanggal...</div>
                     </div>
                 </div>
             </header>
@@ -277,6 +337,11 @@
                 </section>
 
             </main>
+
+            <!-- Catatan Bawah / Footer Utama -->
+            <footer class="mt-auto border-t border-slate-200 bg-white/80 px-4 sm:px-6 py-3 text-center">
+                <p class="text-xs text-slate-500 font-medium">by@kebek - 081329010779</p>
+            </footer>
         </div>
     </div>
 
@@ -730,6 +795,10 @@
         // Inisialisasi saat halaman dimuat
         document.addEventListener('DOMContentLoaded', () => {
             populatePeriodOptions();
+            initThemeMode();
+            initViewMode();
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
             loadAuthAndData();
             updateAuthUI();
             renderProfile();
@@ -741,7 +810,31 @@
             document.getElementById('noteDate').valueAsDate = new Date();
         });
 
-        // Isi pilihan Jam Mulai & Sampai Jam (1-11)
+        // ================= JAM & TANGGAL BERJALAN =================
+        function updateLiveClock() {
+            const clockEl = document.getElementById('liveClock');
+            const dateEl = document.getElementById('liveDate');
+            if (!clockEl || !dateEl) return;
+
+            const now = new Date();
+            const jam = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).replace(/\./g, ':');
+            const tanggal = now.toLocaleDateString('id-ID', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            clockEl.textContent = jam;
+            dateEl.textContent = tanggal;
+        }
+
+        // Mengisi pilihan jam mulai dan selesai (1 - 11) pada modal input jadwal
         function populatePeriodOptions() {
             const startSelect = document.getElementById('inputPeriodStart');
             const endSelect = document.getElementById('inputPeriodEnd');
@@ -752,30 +845,120 @@
             endSelect.innerHTML = optionsHtml;
         }
 
-        // Isi pilihan mata pelajaran dari Sheet Mata Pelajaran ke datalist
+        // Mengisi daftar saran mata pelajaran (datalist) pada modal input jadwal
         function populateSubjectOptions() {
             const datalist = document.getElementById('savedSubjectsList');
             if (!datalist) return;
             datalist.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
         }
-        // Load akun dan data pengguna aktif dari localStorage
+
+        // Memuat data akun dan sesi login aktif dari localStorage
         function loadAuthAndData() {
             try {
                 const savedAccounts = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
                 accounts = savedAccounts ? JSON.parse(savedAccounts) : {};
-
-                const activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER);
-                if (activeUser && accounts[activeUser]) {
-                    currentUser = activeUser;
-                    loadUserData();
-                } else {
-                    currentUser = null;
-                    resetInMemoryData();
-                }
             } catch (e) {
-                console.error("Gagal memuat data:", e);
+                accounts = {};
+            }
+            const activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER);
+            if (activeUser && accounts[activeUser]) {
+                currentUser = activeUser;
+                loadUserData();
+            } else {
                 currentUser = null;
+                localStorage.removeItem(STORAGE_KEY_ACTIVE_USER);
                 resetInMemoryData();
+            }
+        }
+
+        // ================= MODE GELAP / TERANG =================
+        const STORAGE_KEY_THEME = 'bp_theme_mode';
+
+        function initThemeMode() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            const isDark = savedTheme === 'dark';
+            applyThemeMode(isDark, false);
+        }
+
+        function toggleDarkMode() {
+            const isDark = !document.body.classList.contains('dark-mode');
+            applyThemeMode(isDark, true);
+        }
+
+        function applyThemeMode(isDark, notify = true) {
+            document.body.classList.toggle('dark-mode', isDark);
+            localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+
+            const icon = document.getElementById('themeToggleIcon');
+            const btn = document.getElementById('btnThemeToggle');
+            if (icon) {
+                icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+            }
+            if (btn) {
+                btn.title = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
+            }
+            if (notify) {
+                showToast(isDark ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
+            }
+        }
+
+        // ================= MODE TAMPILAN (HP / KOMPUTER) =================
+        const STORAGE_KEY_VIEW_MODE = 'bp_view_mode';
+
+        function initViewMode() {
+            const savedMode = localStorage.getItem(STORAGE_KEY_VIEW_MODE);
+            const defaultMode = window.innerWidth < 1024 ? 'mobile' : 'desktop';
+            setViewMode(savedMode || defaultMode, false);
+        }
+
+        function setViewMode(mode, notify = true) {
+            const isMobile = mode === 'mobile';
+            localStorage.setItem(STORAGE_KEY_VIEW_MODE, mode);
+
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const btnMobile = document.getElementById('btnModeMobile');
+            const btnDesktop = document.getElementById('btnModeDesktop');
+            const mainContainer = document.querySelector('.flex.min-h-screen.relative');
+
+            if (isMobile) {
+                // Aktifkan tampilan ringkas ala HP
+                if (mainContainer) {
+                    mainContainer.classList.add('max-w-[430px]', 'mx-auto', 'shadow-2xl', 'border-x', 'border-slate-200', 'bg-slate-50');
+                }
+                if (sidebar) {
+                    sidebar.classList.remove('lg:sticky', 'lg:translate-x-0');
+                    sidebar.classList.add('-translate-x-full');
+                }
+                if (overlay) {
+                    overlay.classList.remove('lg:hidden');
+                    overlay.classList.add('hidden');
+                }
+                // Tampilkan tombol hamburger di semua ukuran layar saat Mode HP aktif
+                document.querySelectorAll('header button[onclick="toggleSidebar()"]').forEach(b => b.classList.remove('lg:hidden'));
+
+                if (btnMobile) btnMobile.className = 'p-2 rounded-lg text-sm flex items-center justify-center transition bg-indigo-600 text-white shadow-sm';
+                if (btnDesktop) btnDesktop.className = 'p-2 rounded-lg text-sm flex items-center justify-center transition text-slate-600 hover:text-indigo-600';
+            } else {
+                // Aktifkan tampilan penuh Mode Komputer
+                if (mainContainer) {
+                    mainContainer.classList.remove('max-w-[430px]', 'mx-auto', 'shadow-2xl', 'border-x', 'border-slate-200', 'bg-slate-50');
+                }
+                if (sidebar) {
+                    sidebar.classList.add('lg:sticky', 'lg:translate-x-0');
+                    sidebar.classList.remove('-translate-x-full');
+                }
+                if (overlay) {
+                    overlay.classList.add('lg:hidden', 'hidden');
+                }
+                document.querySelectorAll('header button[onclick="toggleSidebar()"]').forEach(b => b.classList.add('lg:hidden'));
+
+                if (btnDesktop) btnDesktop.className = 'p-2 rounded-lg text-sm flex items-center justify-center transition bg-indigo-600 text-white shadow-sm';
+                if (btnMobile) btnMobile.className = 'p-2 rounded-lg text-sm flex items-center justify-center transition text-slate-600 hover:text-indigo-600';
+            }
+
+            if (notify) {
+                showToast(isMobile ? 'Mode HP diaktifkan' : 'Mode Komputer diaktifkan');
             }
         }
 

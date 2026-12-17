@@ -322,12 +322,12 @@
         </div>
     </div>
 
-    <!-- 3. Modal Masukkan Catatan -->
+    <!-- 3. Modal Masukkan / Edit Catatan -->
     <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
             <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                    <h3 class="font-bold text-slate-800 text-lg">Masukkan Catatan Baru</h3>
+                    <h3 id="noteModalTitle" class="font-bold text-slate-800 text-lg">Masukkan Catatan Baru</h3>
                     <p id="noteModalSubtitle" class="text-xs text-slate-500">Matematika</p>
                 </div>
                 <button onclick="closeModal('noteModal')" class="text-slate-400 hover:text-slate-600 p-1">
@@ -419,6 +419,32 @@
                     <i class="fa-solid fa-plus"></i> Tambah Catatan Baru
                 </button>
                 <button onclick="closeModal('viewNotesModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-200 hover:bg-slate-300 text-slate-700 transition">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4b. Modal Preview Catatan Layar Penuh -->
+    <div id="fullNotePreviewModal" class="fixed inset-0 z-[55] hidden flex-col bg-white">
+        <div class="px-4 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0 shadow-sm">
+            <div class="min-w-0">
+                <span id="previewNoteSubject" class="inline-block text-[11px] font-bold uppercase tracking-wider bg-indigo-500/30 text-indigo-200 px-2.5 py-0.5 rounded-full mb-1">Mata Pelajaran</span>
+                <h3 id="previewNoteTitle" class="font-bold text-lg sm:text-xl leading-tight truncate">Judul Catatan</h3>
+                <p id="previewNoteDate" class="text-xs text-slate-300 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>-</p>
+            </div>
+            <button onclick="closeModal('fullNotePreviewModal')" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" title="Tutup Preview">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto custom-scroll p-5 sm:p-8 bg-slate-50">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div id="previewNoteContent" class="text-base text-slate-800 whitespace-pre-line leading-relaxed"></div>
+                <div id="previewNotePhotoWrap" class="hidden pt-2 border-t border-slate-100">
+                    <img id="previewNotePhoto" src="" alt="Lampiran Foto" class="w-full max-h-[70vh] object-contain rounded-xl border border-slate-200 bg-slate-50">
+                </div>
+                <div id="previewNoteAudioWrap" class="hidden pt-2 border-t border-slate-100">
+                    <p class="text-xs font-semibold text-slate-500 mb-2"><i class="fa-solid fa-microphone text-emerald-600 mr-1.5"></i>Voice Note</p>
+                    <audio id="previewNoteAudio" controls class="w-full"></audio>
+                </div>
             </div>
         </div>
     </div>
@@ -641,6 +667,7 @@
         let isRecording = false;
         let selectedCell = null;
         let editingSubjectIndex = null;
+        let editingNoteId = null;
 
         // Helper key penyimpanan per pengguna
         function getUserStorageKey(type) {
@@ -1334,12 +1361,49 @@
         // Buka Modal Masukkan Catatan
         function openAddNoteModal() {
             closeModal('actionModal');
+            editingNoteId = null;
+            document.getElementById('noteModalTitle').textContent = 'Masukkan Catatan Baru';
             document.getElementById('noteModalSubtitle').textContent = `Mata Pelajaran: ${selectedCell.subject}`;
             document.getElementById('noteTitle').value = '';
             document.getElementById('noteContent').value = '';
             document.getElementById('noteDate').valueAsDate = new Date();
             removeNotePhoto();
             removeNoteAudio();
+            openModal('noteModal');
+        }
+
+        // Buka Modal Edit Catatan
+        function openEditNoteModal(id, fromViewModal = false) {
+            if (!requireLogin()) return;
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            if (fromViewModal) closeModal('viewNotesModal');
+            editingNoteId = id;
+            selectedCell = { day: '-', startPeriod: 1, endPeriod: 1, subject: note.subject };
+
+            document.getElementById('noteModalTitle').textContent = 'Edit Catatan Pelajaran';
+            document.getElementById('noteModalSubtitle').textContent = `Mata Pelajaran: ${note.subject}`;
+            document.getElementById('noteDate').value = note.date || '';
+            document.getElementById('noteTitle').value = note.title || '';
+            document.getElementById('noteContent').value = note.content || '';
+
+            // Muat foto lama jika ada
+            removeNotePhoto();
+            if (note.photo) {
+                currentNotePhoto = note.photo;
+                document.getElementById('notePhotoImg').src = note.photo;
+                document.getElementById('notePhotoPreview').classList.remove('hidden');
+            }
+
+            // Muat audio lama jika ada
+            removeNoteAudio();
+            if (note.audio) {
+                currentNoteAudio = note.audio;
+                document.getElementById('noteAudioPlayer').src = note.audio;
+                document.getElementById('noteAudioPreview').classList.remove('hidden');
+            }
+
             openModal('noteModal');
         }
 
@@ -1413,7 +1477,7 @@
                 mediaRecorder.start();
                 isRecording = true;
                 btn.className = 'flex-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition';
-                btn.innerHTML = '<i class="fa-solid fa-stop"></i><span>Stop</span>';
+                btn.innerHTML = '<i class="fa-solid fa-stop"></i><span>Berhenti</span>';
                 status.classList.remove('hidden');
             } catch (err) {
                 console.error(err);
@@ -1434,24 +1498,65 @@
         }
 
         function removeNoteAudio() {
-            if (isRecording) {
-                toggleVoiceRecording();
-            }
             currentNoteAudio = null;
-            document.getElementById('noteAudioInput').value = '';
+            const input = document.getElementById('noteAudioInput');
+            if (input) input.value = '';
             const player = document.getElementById('noteAudioPlayer');
-            player.pause();
-            player.src = '';
+            if (player) {
+                player.pause();
+                player.src = '';
+            }
             document.getElementById('noteAudioPreview').classList.add('hidden');
         }
 
-        // Simpan Catatan Baru
+        // Simpan Catatan Baru / Perbarui Catatan yang Diedit
         function saveNote(e) {
             e.preventDefault();
             if (isRecording) {
                 showToast("Hentikan rekaman suara terlebih dahulu");
                 return;
             }
+
+            if (editingNoteId) {
+                const idx = notes.findIndex(n => n.id === editingNoteId);
+                if (idx !== -1) {
+                    const updatedNote = {
+                        ...notes[idx],
+                        date: document.getElementById('noteDate').value,
+                        title: document.getElementById('noteTitle').value.trim(),
+                        content: document.getElementById('noteContent').value.trim(),
+                        photo: currentNotePhoto,
+                        audio: currentNoteAudio,
+                        updatedAt: Date.now()
+                    };
+                    const oldNote = notes[idx];
+                    notes[idx] = updatedNote;
+                    try {
+                        localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+                    } catch (err) {
+                        console.error(err);
+                        showToast("Penyimpanan browser penuh, coba kurangi ukuran foto/audio");
+                        notes[idx] = oldNote;
+                        return;
+                    }
+
+                    renderScheduleTable();
+                    renderAllNotes();
+                    if (typeof google !== 'undefined' && google.script && google.script.run) {
+                        google.script.run.deleteUserNote(profile.name, updatedNote.id);
+                        google.script.run.addUserNote(profile.name, updatedNote);
+                    } else if (GAS_WEB_APP_URL) {
+                        callGasApi('deleteUserNote', { userName: profile.name, noteId: updatedNote.id })
+                            .then(() => callGasApi('addUserNote', { userName: profile.name, note: updatedNote }))
+                            .catch(console.error);
+                    }
+                    editingNoteId = null;
+                    closeModal('noteModal');
+                    showToast("Catatan pelajaran berhasil diperbarui!");
+                    return;
+                }
+            }
+
             const newNote = {
                 id: 'note-' + Date.now(),
                 subject: selectedCell.subject,
@@ -1509,9 +1614,17 @@
                                 <h4 class="font-bold text-slate-800">${escapeHtml(n.title)}</h4>
                                 <p class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(n.date)}</p>
                             </div>
-                            <button onclick="deleteNote('${n.id}', true)" class="text-rose-600 hover:text-rose-800 text-xs p-1 transition" title="Hapus Catatan">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openFullNotePreview('${n.id}')" class="text-indigo-600 hover:text-indigo-800 text-xs p-1.5 rounded-lg hover:bg-indigo-50 transition" title="Preview Layar Penuh">
+                                    <i class="fa-solid fa-expand"></i>
+                                </button>
+                                <button onclick="openEditNoteModal('${n.id}', true)" class="text-amber-600 hover:text-amber-800 text-xs p-1.5 rounded-lg hover:bg-amber-50 transition" title="Edit Catatan">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteNote('${n.id}', true)" class="text-rose-600 hover:text-rose-800 text-xs p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Catatan">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
                         </div>
                         <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed pt-1 border-t border-slate-200/70">${escapeHtml(n.content)}</p>
                         ${n.photo ? `<div class="pt-1"><img src="${n.photo}" alt="Lampiran Foto" class="w-full max-h-64 object-contain rounded-lg border border-slate-200 bg-white"></div>` : ''}
@@ -1547,9 +1660,17 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col gap-3">
                     <div class="flex items-start justify-between gap-2">
                         <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">${escapeHtml(n.subject)}</span>
-                        <button onclick="deleteNote('${n.id}', false)" class="text-rose-600 hover:text-rose-800 text-xs p-1 transition" title="Hapus Catatan">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openFullNotePreview('${n.id}')" class="text-indigo-600 hover:text-indigo-800 text-xs p-1.5 rounded-lg hover:bg-indigo-50 transition" title="Preview Layar Penuh">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                            <button onclick="openEditNoteModal('${n.id}', false)" class="text-amber-600 hover:text-amber-800 text-xs p-1.5 rounded-lg hover:bg-amber-50 transition" title="Edit Catatan">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteNote('${n.id}', false)" class="text-rose-600 hover:text-rose-800 text-xs p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Catatan">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <h3 class="font-bold text-slate-800 text-base">${escapeHtml(n.title)}</h3>
@@ -1560,6 +1681,40 @@
                     ${n.audio ? `<div class="pt-1"><audio controls src="${n.audio}" class="w-full h-8"></audio></div>` : ''}
                 </div>
             `).join('');
+        }
+
+        // Buka Preview Catatan Satu Halaman Layar Penuh
+        function openFullNotePreview(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            document.getElementById('previewNoteSubject').textContent = note.subject;
+            document.getElementById('previewNoteTitle').textContent = note.title;
+            document.getElementById('previewNoteDate').innerHTML = `<i class="fa-regular fa-calendar mr-1"></i>${formatDate(note.date)}`;
+            document.getElementById('previewNoteContent').textContent = note.content;
+
+            const photoWrap = document.getElementById('previewNotePhotoWrap');
+            const photoImg = document.getElementById('previewNotePhoto');
+            if (note.photo) {
+                photoImg.src = note.photo;
+                photoWrap.classList.remove('hidden');
+            } else {
+                photoImg.src = '';
+                photoWrap.classList.add('hidden');
+            }
+
+            const audioWrap = document.getElementById('previewNoteAudioWrap');
+            const audioEl = document.getElementById('previewNoteAudio');
+            if (note.audio) {
+                audioEl.src = note.audio;
+                audioWrap.classList.remove('hidden');
+            } else {
+                audioEl.pause();
+                audioEl.src = '';
+                audioWrap.classList.add('hidden');
+            }
+
+            openModal('fullNotePreviewModal');
         }
 
         function deleteNote(id, fromModal) {

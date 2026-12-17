@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUKU PELAJARAN</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for table */
+        .custom-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Container Utama -->
+    <div class="flex min-h-screen relative">
+
+        <!-- Overlay untuk Mobile Sidebar -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+        <!-- Panel Navigasi Kiri (Sidebar) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-lg lg:shadow-none">
+            <!-- Bagian Profil Paling Atas (Foto, Nama, Kelas) -->
+            <div class="p-6 border-b border-slate-100 flex flex-col items-center text-center bg-gradient-to-b from-indigo-50/60 to-white">
+                <div class="relative group mb-3">
+                    <img id="sidebarPhoto" src="https://placehold.co/150x150/94a3b8/ffffff?text=?" alt="Foto Profil" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md">
+                    <button id="btnEditProfileIcon" onclick="openProfileModal()" title="Ubah Profil" class="hidden absolute bottom-0 right-0 bg-indigo-600 hover:bg-indigo-700 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md transition">
+                        <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                </div>
+                <h2 id="sidebarName" class="text-lg font-bold text-slate-800 leading-tight">Belum Login</h2>
+                <div class="flex items-center gap-1.5 mt-1.5 flex-wrap justify-center">
+                    <p id="sidebarClass" class="text-sm font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Silakan Login</p>
+                    <span id="sidebarRoleBadge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"></span>
+                </div>
+                <div class="mt-3 w-full flex gap-2 justify-center">
+                    <button id="btnSidebarLogin" onclick="openAuthModal('login')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Login / Daftar</span>
+                    </button>
+                    <button id="btnSidebarLogout" onclick="logoutUser()" class="hidden w-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Keluar (Logout)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Menu Utama</p>
+                <button onclick="switchPage('beranda')" id="nav-beranda" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+                    <i class="fa-solid fa-calendar-days w-5 text-center"></i>
+                    <span>Jadwal</span>
+                </button>
+                <button onclick="switchPage('mapel')" id="nav-mapel" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                    <span>Mata Pelajaran</span>
+                </button>
+                <button onclick="switchPage('catatan')" id="nav-catatan" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-book-open w-5 text-center"></i>
+                    <span>Semua Catatan</span>
+                </button>
+
+                <!-- Menu Pengaturan (Dropdown Sub-menu) -->
+                <div class="pt-1">
+                    <button onclick="toggleSettingsMenu()" id="nav-pengaturan" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-gear w-5 text-center"></i>
+                            <span>Pengaturan</span>
+                        </span>
+                        <i id="settingsChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="settingsSubmenu" class="hidden pl-4 pr-1 py-1 space-y-1">
+                        <button onclick="openAuthModal('login')" id="sub-login-btn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition">
+                            <i class="fa-solid fa-right-to-bracket w-4 text-center"></i>
+                            <span>Login / Ganti Akun</span>
+                        </button>
+                        <button onclick="openProfileModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">
+                            <i class="fa-solid fa-user-gear w-4 text-center"></i>
+                            <span>Pengaturan Profil</span>
+                        </button>
+                        <button onclick="switchPage('mapel')" id="nav-mapel-sub" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">
+                            <i class="fa-solid fa-layer-group w-4 text-center"></i>
+                            <span>Kelola Mata Pelajaran</span>
+                        </button>
+                        <button onclick="openScheduleModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition">
+                            <i class="fa-solid fa-calendar-plus w-4 text-center"></i>
+                            <span>Input / Atur Jadwal</span>
+                        </button>
+                        <button onclick="logoutUser()" id="sub-logout-btn" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+                            <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                            <span>Keluar (Logout)</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Footer Sidebar -->
+            <div class="p-4 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-400 font-medium">&copy; 2026 BUKU PELAJARAN</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Data tersimpan otomatis di browser</p>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header Atas -->
+            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <!-- Tombol Hamburger Mobile -->
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
+                            <i class="fa-solid fa-book text-indigo-600"></i>
+                            BUKU PELAJARAN
+                        </h1>
+                        <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-500">Jadwal Mata Pelajaran Mingguan</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Area Halaman -->
+            <main class="flex-1 p-4 sm:p-6">
+
+                <!-- Banner Peringatan Belum Login -->
+                <div id="guestBanner" class="mb-4 max-w-4xl bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-lock text-amber-600 text-lg mt-0.5"></i>
+                        <div>
+                            <h3 class="text-sm font-bold text-amber-900">Anda Belum Login</h3>
+                            <p class="text-xs text-amber-700 mt-0.5">Semua data dikosongkan secara default. Silakan login atau daftar akun untuk membuat dan mengelola jadwal serta catatan milik Anda sendiri.</p>
+                        </div>
+                    </div>
+                    <button onclick="openAuthModal('login')" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                        Login / Daftar Sekarang
+                    </button>
+                </div>
+
+                <!-- HALAMAN 1: BERANDA (Tabel Jadwal) -->
+                <section id="page-beranda" class="space-y-4">
+                    <!-- Card Tabel Jadwal -->
+                    <div class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden max-w-4xl">
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full table-fixed border-collapse min-w-[600px] text-[11px]">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white text-[10px] uppercase tracking-wider">
+                                        <th class="sticky left-0 z-10 bg-slate-800 px-2.5 py-2 text-left font-semibold border border-slate-600 w-20">Hari</th>
+                                        <!-- Kolom Jam ke 1 - 11 -->
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">1</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">2</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">3</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">4</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">5</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">6</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">7</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">8</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">9</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">10</th>
+                                        <th class="px-1 py-2 text-center font-semibold border border-slate-600">11</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleTableBody" class="divide-y divide-slate-300 text-[11px]">
+                                    <!-- Baris hari Senin - Sabtu dirender oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HALAMAN 2: SEMUA CATATAN -->
+                <section id="page-catatan" class="hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h2 class="text-lg font-bold text-slate-800">Arsip Semua Catatan Pelajaran</h2>
+                        <input type="text" id="searchNotesInput" oninput="renderAllNotes()" placeholder="Cari mata pelajaran atau materi..." class="w-full sm:w-72 px-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div id="allNotesContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Daftar semua catatan dirender oleh JS -->
+                    </div>
+                </section>
+
+                <!-- HALAMAN 3: SHEET MATA PELAJARAN -->
+                <section id="page-mapel" class="hidden space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Sheet Mata Pelajaran</h2>
+                            <p class="text-xs text-slate-500">Daftar mata pelajaran yang tersimpan otomatis dari input jadwal atau ditambah manual.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="subjectCountBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 w-fit">0 Mata Pelajaran</span>
+                            <button onclick="openAddSubjectModal()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5 w-fit">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah Mata Pelajaran</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden max-w-3xl">
+                        <div class="overflow-x-auto custom-scroll">
+                            <table class="w-full border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                                        <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-12">No</th>
+                                        <th class="px-4 py-3 text-left font-semibold border border-slate-600">Nama Mata Pelajaran</th>
+                                        <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-28">Jam / Minggu</th>
+                                        <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-28">Catatan</th>
+                                        <th class="px-4 py-3 text-center font-semibold border border-slate-600 w-24">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subjectsTableBody" class="divide-y divide-slate-200">
+                                    <!-- Daftar mata pelajaran dirender oleh JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. Modal Input Jadwal -->
+    <div id="scheduleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-lg">Input Jadwal Pelajaran</h3>
+                <button onclick="closeModal('scheduleModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="scheduleForm" onsubmit="saveSchedule(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Hari</label>
+                    <select id="inputDay" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="Senin">Senin</option>
+                        <option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option>
+                        <option value="Kamis">Kamis</option>
+                        <option value="Jum'at">Jum'at</option>
+                        <option value="Sabtu">Sabtu</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jam Mulai</label>
+                        <select id="inputPeriodStart" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Option 1-11 diisi JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Sampai Jam</label>
+                        <select id="inputPeriodEnd" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Option 1-11 diisi JS -->
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Mata Pelajaran</label>
+                    <input type="text" id="inputSubject" list="savedSubjectsList" required placeholder="Pilih atau ketik mata pelajaran..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <datalist id="savedSubjectsList"></datalist>
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('scheduleModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Simpan Jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Pilihan Aksi saat Sel Terisi Diklik -->
+    <div id="actionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="actionModalSubject" class="font-bold text-lg leading-tight">Mata Pelajaran</h3>
+                    <p id="actionModalTime" class="text-xs text-indigo-100 mt-0.5">Senin • Jam ke-1</p>
+                </div>
+                <button onclick="closeModal('actionModal')" class="text-indigo-200 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <button onclick="openAddNoteModal()" class="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Masukkan Catatan</span>
+                </button>
+                <button onclick="openViewNotesModal()" class="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-sm transition">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <span>Lihat Materi yang Sudah Tersimpan Sebelumnya</span>
+                </button>
+                <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                    <button onclick="editSelectedSchedule()" class="text-xs font-medium text-slate-500 hover:text-indigo-600 transition flex items-center gap-1">
+                        <i class="fa-solid fa-pen"></i> Ubah Mapel
+                    </button>
+                    <button onclick="deleteSelectedSchedule()" class="text-xs font-medium text-rose-500 hover:text-rose-700 transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash"></i> Hapus dari Jadwal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Modal Masukkan Catatan -->
+    <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-lg">Masukkan Catatan Baru</h3>
+                    <p id="noteModalSubtitle" class="text-xs text-slate-500">Matematika</p>
+                </div>
+                <button onclick="closeModal('noteModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="noteForm" onsubmit="saveNote(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal</label>
+                    <input type="date" id="noteDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Materi / Topik</label>
+                    <input type="text" id="noteTitle" required placeholder="Contoh: Bab 3 - Persamaan Kuadrat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Isi Catatan Pelajaran</label>
+                    <textarea id="noteContent" rows="4" required placeholder="Tuliskan rangkuman materi, rumus, atau tugas hari ini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+                </div>
+
+                <!-- Lampiran Foto & Voice Note -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <!-- Upload Foto -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">
+                            <i class="fa-solid fa-camera text-indigo-600 mr-1"></i> Lampirkan Foto
+                        </label>
+                        <input type="file" id="notePhotoInput" accept="image/*" onchange="handlePhotoUpload(event)" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                        <div id="notePhotoPreview" class="hidden relative mt-2">
+                            <img id="notePhotoImg" src="" alt="Preview Foto" class="w-full h-24 object-cover rounded-lg border border-slate-200">
+                            <button type="button" onclick="removeNotePhoto()" class="absolute top-1 right-1 bg-rose-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center shadow hover:bg-rose-700" title="Hapus Foto">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Rekam / Upload Voice Note -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">
+                            <i class="fa-solid fa-microphone text-emerald-600 mr-1"></i> Voice Note
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnRecordVoice" onclick="toggleVoiceRecording()" class="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-microphone"></i>
+                                <span>Rekam</span>
+                            </button>
+                            <label class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold cursor-pointer transition" title="Unggah file audio">
+                                <i class="fa-solid fa-upload"></i>
+                                <input type="file" id="noteAudioInput" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                        <p id="recordStatus" class="hidden text-[11px] font-medium text-rose-600 animate-pulse flex items-center gap-1">
+                            <i class="fa-solid fa-circle text-[8px]"></i> Merekam... klik lagi untuk berhenti
+                        </p>
+                        <div id="noteAudioPreview" class="hidden space-y-1.5 mt-1">
+                            <audio id="noteAudioPlayer" controls class="w-full h-8"></audio>
+                            <button type="button" onclick="removeNoteAudio()" class="text-[11px] text-rose-600 hover:text-rose-800 font-medium">
+                                <i class="fa-solid fa-trash mr-1"></i> Hapus Audio
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('noteModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Simpan Catatan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Modal Lihat Materi Tersimpan -->
+    <div id="viewNotesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 id="viewNotesTitle" class="font-bold text-slate-800 text-lg">Materi Tersimpan</h3>
+                    <p id="viewNotesSubtitle" class="text-xs text-slate-500">Riwayat catatan mata pelajaran</p>
+                </div>
+                <button onclick="closeModal('viewNotesModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="viewNotesList" class="p-6 overflow-y-auto custom-scroll space-y-4 flex-1">
+                <!-- Daftar catatan dirender oleh JS -->
+            </div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
+                <button onclick="openAddNoteModalFromView()" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Tambah Catatan Baru
+                </button>
+                <button onclick="closeModal('viewNotesModal')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-200 hover:bg-slate-300 text-slate-700 transition">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Modal Pengaturan Profil -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-lg">Pengaturan Profil</h3>
+                <button onclick="closeModal('profileModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="profileForm" onsubmit="saveProfile(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="profNameInput" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas</label>
+                    <input type="text" id="profClassInput" required placeholder="Contoh: X RPL 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <label class="block text-sm font-semibold text-slate-700">Foto Profil (Unggah Manual)</label>
+                    <div class="flex items-center gap-3">
+                        <img id="profPhotoPreview" src="https://placehold.co/150x150/4f46e5/ffffff?text=Siswa" alt="Preview Foto" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm shrink-0">
+                        <div class="flex-1 space-y-1.5">
+                            <input type="file" id="profPhotoFileInput" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                            <button type="button" onclick="resetProfilePhotoPreview()" class="text-[11px] text-rose-600 hover:text-rose-800 font-medium">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Gunakan Inisial Default
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Atau URL Foto Profil (Opsional)</label>
+                    <input type="url" id="profPhotoInput" oninput="syncProfileUrlPreview()" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('profileModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Simpan Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Modal Tambah Mata Pelajaran -->
+    <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-lg">Tambah Mata Pelajaran</h3>
+                <button onclick="closeModal('addSubjectModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="addSubjectForm" onsubmit="saveNewSubject(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Mata Pelajaran</label>
+                    <input type="text" id="newSubjectName" required placeholder="Contoh: Sejarah, Ekonomi, Seni Budaya..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal('addSubjectModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Modal Login & Daftar Akun -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
+                <div>
+                    <h3 id="authModalTitle" class="font-bold text-lg">Login Akun</h3>
+                    <p class="text-xs text-indigo-100 mt-0.5">Akses jadwal & catatan pribadi Anda</p>
+                </div>
+                <button onclick="closeModal('authModal')" class="text-indigo-200 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Tab Login / Daftar -->
+            <div class="flex border-b border-slate-200 bg-slate-50">
+                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white transition">Masuk (Login)</button>
+                <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition">Daftar Akun Baru</button>
+            </div>
+            <!-- Form Login -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
+                    <input type="text" id="loginUsername" required placeholder="Masukkan username Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="pt-1 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('authModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Masuk</button>
+                </div>
+            </form>
+            <!-- Form Register -->
+            <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="regName" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas</label>
+                    <input type="text" id="regClass" required placeholder="Contoh: XI IPA 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
+                    <input type="text" id="regUsername" required placeholder="Buat username unik (tanpa spasi)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                    <input type="password" id="regPassword" required placeholder="Buat password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Permintaan Kode OTP via WhatsApp Admin -->
+                <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-emerald-900">Verifikasi Kode OTP Admin</p>
+                            <p class="text-[11px] text-emerald-700 mt-0.5">Minta kode OTP ke Admin WA: <strong>081329010779</strong></p>
+                        </div>
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-xl"></i>
+                    </div>
+                    <button type="button" onclick="requestOtpViaWhatsApp()" class="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-xs">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span>Minta Kode OTP via WA Admin</span>
+                    </button>
+                    <div id="otpInputContainer" class="hidden pt-1 space-y-1">
+                        <label class="block text-xs font-semibold text-slate-700">Masukkan Kode OTP dari Admin</label>
+                        <input type="text" id="regOtpInput" maxlength="6" placeholder="Contoh: 123456" class="w-full px-3.5 py-2 rounded-lg border border-emerald-300 bg-white text-sm tracking-widest font-mono font-bold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <p class="text-[10px] text-slate-500">Masukkan 6 digit kode OTP yang dikirim manual oleh Admin melalui WhatsApp.</p>
+                    </div>
+                </div>
+
+                <div class="pt-1 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('authModal')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Daftar & Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] bg-slate-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">Berhasil disimpan</span>
+    </div>
+
+    <!-- Script Aplikasi -->
+    <script>
+        // Konfigurasi Hari & Jam
+        const DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
+        const PERIODS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+        // Palet warna konsisten untuk setiap mata pelajaran
+        const SUBJECT_COLORS = [
+            { bg: 'bg-indigo-50 hover:bg-indigo-100', border: 'border-indigo-200', text: 'text-indigo-900', badge: 'text-indigo-600 border-indigo-100' },
+            { bg: 'bg-emerald-50 hover:bg-emerald-100', border: 'border-emerald-200', text: 'text-emerald-900', badge: 'text-emerald-600 border-emerald-100' },
+            { bg: 'bg-amber-50 hover:bg-amber-100', border: 'border-amber-200', text: 'text-amber-900', badge: 'text-amber-600 border-amber-100' },
+            { bg: 'bg-rose-50 hover:bg-rose-100', border: 'border-rose-200', text: 'text-rose-900', badge: 'text-rose-600 border-rose-100' },
+            { bg: 'bg-sky-50 hover:bg-sky-100', border: 'border-sky-200', text: 'text-sky-900', badge: 'text-sky-600 border-sky-100' },
+            { bg: 'bg-purple-50 hover:bg-purple-100', border: 'border-purple-200', text: 'text-purple-900', badge: 'text-purple-600 border-purple-100' },
+            { bg: 'bg-teal-50 hover:bg-teal-100', border: 'border-teal-200', text: 'text-teal-900', badge: 'text-teal-600 border-teal-100' },
+            { bg: 'bg-orange-50 hover:bg-orange-100', border: 'border-orange-200', text: 'text-orange-900', badge: 'text-orange-600 border-orange-100' }
+        ];
+
+        function getSubjectColor(subject) {
+            let hash = 0;
+            const s = subject.toLowerCase().trim();
+            for (let i = 0; i < s.length; i++) {
+                hash = s.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const index = Math.abs(hash) % SUBJECT_COLORS.length;
+            return SUBJECT_COLORS[index];
+        }
+        // Kunci LocalStorage & URL Web App Google Apps Script
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwtLiOyYTq2-fokvVBTBbTj2vnL03Tqm9E61FiGcMI6sSmcDnjYJZWyrwbhX8Qe6wE/exec';
+        const STORAGE_KEY_ACCOUNTS = 'bp_accounts';
+        const STORAGE_KEY_ACTIVE_USER = 'bp_active_user';
+        const ADMIN_WA_NUMBER = '6281329010779';
+
+        // State Aplikasi
+        let generatedOtpCode = null;
+        let currentUser = null; // username pengguna yang sedang login (null = belum login)
+        let accounts = {};      // Format: { username: { username, password, name, kelas, photo, role, updatedAt } }
+        let profile = {
+            name: 'Belum Login',
+            kelas: 'Silakan Login',
+            photo: 'https://placehold.co/150x150/94a3b8/ffffff?text=?',
+            role: null,
+            updatedAt: Date.now()
+        };
+        let schedule = {}; // Format: { "Senin-1": "Matematika", ... }
+        let notes = [];    // Format: [ { id, subject, date, title, content, createdAt } ]
+        let subjects = []; // Sheet Mata Pelajaran: array nama mapel unik
+        let tempProfilePhotoDataUrl = null; // Foto profil hasil unggah manual sementara
+
+        // State sementara untuk lampiran catatan baru
+        let currentNotePhoto = null;
+        let currentNoteAudio = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let selectedCell = null;
+
+        // Helper key penyimpanan per pengguna
+        function getUserStorageKey(type) {
+            return `bp_u_${currentUser}_${type}`;
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            populatePeriodOptions();
+            loadAuthAndData();
+            updateAuthUI();
+            renderProfile();
+            renderScheduleTable();
+            renderSubjectsSheet();
+            renderAllNotes();
+
+            // Set tanggal hari ini untuk input catatan
+            document.getElementById('noteDate').valueAsDate = new Date();
+        });
+
+        // Isi pilihan Jam Mulai & Sampai Jam (1-11)
+        function populatePeriodOptions() {
+            const startSelect = document.getElementById('inputPeriodStart');
+            const endSelect = document.getElementById('inputPeriodEnd');
+            if (!startSelect || !endSelect) return;
+
+            const optionsHtml = PERIODS.map(p => `<option value="${p}">Jam ke-${p}</option>`).join('');
+            startSelect.innerHTML = optionsHtml;
+            endSelect.innerHTML = optionsHtml;
+        }
+
+        // Isi pilihan mata pelajaran dari Sheet Mata Pelajaran ke datalist
+        function populateSubjectOptions() {
+            const datalist = document.getElementById('savedSubjectsList');
+            if (!datalist) return;
+            datalist.innerHTML = subjects.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+        }
+        // Load akun dan data pengguna aktif dari localStorage
+        function loadAuthAndData() {
+            try {
+                const savedAccounts = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
+                accounts = savedAccounts ? JSON.parse(savedAccounts) : {};
+
+                // Buat akun admin default jika belum ada
+                if (!accounts['admin']) {
+                    accounts['admin'] = {
+                        username: 'admin',
+                        password: 'admin123',
+                        name: 'Administrator',
+                        kelas: 'Admin Sistem',
+                        photo: 'https://placehold.co/150x150/dc2626/ffffff?text=A',
+                        role: 'admin',
+                        updatedAt: Date.now()
+                    };
+                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                }
+
+                const activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER);
+                if (activeUser && accounts[activeUser]) {
+                    currentUser = activeUser;
+                    loadUserData();
+                } else {
+                    currentUser = null;
+                    resetInMemoryData();
+                }
+            } catch (e) {
+                console.error("Gagal memuat data:", e);
+                currentUser = null;
+                resetInMemoryData();
+            }
+        }
+
+        // Kosongkan semua data di memori saat belum login
+        function resetInMemoryData() {
+            profile = {
+                name: 'Belum Login',
+                kelas: 'Silakan Login',
+                photo: 'https://placehold.co/150x150/94a3b8/ffffff?text=?',
+                role: null,
+                updatedAt: null
+            };
+            schedule = {};
+            notes = [];
+            subjects = [];
+        }
+
+        // Muat data khusus milik pengguna yang sedang login
+        function loadUserData() {
+            if (!currentUser || !accounts[currentUser]) {
+                resetInMemoryData();
+                return;
+            }
+            const acc = accounts[currentUser];
+            profile = {
+                name: acc.name,
+                kelas: acc.kelas,
+                photo: acc.photo || ('https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(acc.name.charAt(0).toUpperCase())),
+                role: acc.role || 'user',
+                updatedAt: acc.updatedAt || Date.now()
+            };
+
+            const savedSchedule = localStorage.getItem(getUserStorageKey('schedule'));
+            schedule = savedSchedule ? JSON.parse(savedSchedule) : {};
+
+            const savedNotes = localStorage.getItem(getUserStorageKey('notes'));
+            notes = savedNotes ? JSON.parse(savedNotes) : [];
+
+            const savedSubjects = localStorage.getItem(getUserStorageKey('subjects'));
+            subjects = savedSubjects ? JSON.parse(savedSubjects) : [];
+        }
+
+        // Cek hak akses login sebelum melakukan aksi
+        function requireLogin() {
+            if (!currentUser) {
+                showToast("Silakan login terlebih dahulu untuk mengelola data Anda");
+                openAuthModal('login');
+                return false;
+            }
+            return true;
+        }
+
+        // Perbarui tampilan UI berdasarkan status login
+        function updateAuthUI() {
+            const isLoggedIn = !!currentUser;
+            document.getElementById('guestBanner').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('btnSidebarLogin').classList.toggle('hidden', isLoggedIn);
+            document.getElementById('btnSidebarLogout').classList.toggle('hidden', !isLoggedIn);
+            document.getElementById('btnEditProfileIcon').classList.toggle('hidden', !isLoggedIn);
+            document.getElementById('sub-logout-btn').classList.toggle('hidden', !isLoggedIn);
+        }
+
+        // Modal Login / Daftar
+        function openAuthModal(tab = 'login') {
+            switchAuthTab(tab);
+            openModal('authModal');
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabLoginBtn = document.getElementById('tabLoginBtn');
+            const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+            const title = document.getElementById('authModalTitle');
+
+            const activeTabCls = 'flex-1 py-2.5 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white transition';
+            const inactiveTabCls = 'flex-1 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabLoginBtn.className = activeTabCls;
+                tabRegisterBtn.className = inactiveTabCls;
+                title.textContent = 'Login Akun';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabLoginBtn.className = inactiveTabCls;
+                tabRegisterBtn.className = activeTabCls;
+                title.textContent = 'Daftar Akun Baru';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const password = document.getElementById('loginPassword').value;
+
+            // Jika dijalankan di Google Apps Script, sinkronkan login dari Spreadsheet
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                showToast("Memeriksa akun di Spreadsheet...");
+                google.script.run
+                    .withSuccessHandler(function(res) {
+                        if (res && res.success) {
+                            const user = res.user;
+                            accounts[user.username] = {
+                                username: user.username,
+                                password: password,
+                                name: user.name,
+                                kelas: user.kelas,
+                                photo: user.photo,
+                                role: user.role || 'user',
+                                updatedAt: user.updatedAt || Date.now()
+                            };
+                            localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+
+                            currentUser = user.username;
+                            localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+
+                            // Simpan data dari sheet user ke localStorage
+                            const uData = res.data || { schedule: {}, subjects: [], notes: [] };
+                            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(uData.schedule || {}));
+                            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(uData.subjects || []));
+                            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(uData.notes || []));
+
+                            loadUserData();
+                            updateAuthUI();
+                            renderProfile();
+                            renderScheduleTable();
+                            renderSubjectsSheet();
+                            renderAllNotes();
+                            document.getElementById('loginForm').reset();
+                            closeModal('authModal');
+                            showToast(`Selamat datang kembali, ${profile.name}`);
+                        } else {
+                            showToast(res ? res.message : "Username atau password salah");
+                        }
+                    })
+                    .withFailureHandler(function(err) {
+                        console.error(err);
+                        showToast("Gagal terhubung ke Spreadsheet: " + err.message);
+                    })
+                    .loginAccount(username, password);
+                return;
+            }
+
+            if (!accounts[username]) {
+                showToast("Username tidak ditemukan, silakan daftar terlebih dahulu");
+                return;
+            }
+            if (accounts[username].password !== password) {
+                showToast("Password salah!");
+                return;
+            }
+
+            currentUser = username;
+            localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+            loadUserData();
+            updateAuthUI();
+            renderProfile();
+            renderScheduleTable();
+            renderSubjectsSheet();
+            renderAllNotes();
+            document.getElementById('loginForm').reset();
+            closeModal('authModal');
+            showToast(`Selamat datang kembali, ${profile.name}`);
+        }
+
+        function requestOtpViaWhatsApp() {
+            const name = document.getElementById('regName').value.trim();
+            const kelas = document.getElementById('regClass').value.trim();
+            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+
+            if (!name || !kelas || !username) {
+                showToast("Lengkapi Nama, Kelas, dan Username terlebih dahulu");
+                return;
+            }
+            if (accounts[username]) {
+                showToast("Username sudah digunakan, pilih username lain");
+                return;
+            }
+
+            // Buat kode OTP 6 digit acak
+            generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('otpInputContainer').classList.remove('hidden');
+            document.getElementById('regOtpInput').focus();
+
+            // Buka WhatsApp ke nomor admin dengan pesan permintaan OTP
+            const message = `Halo Admin BUKU PELAJARAN,%0A%0ASaya ingin meminta kode OTP untuk pendaftaran akun baru:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A- Kode OTP: *${generatedOtpCode}*%0A%0AMohon kirimkan/konfirmasi kode OTP tersebut. Terima kasih.`;
+            const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`;
+            window.open(waUrl, '_blank');
+
+            showToast("Permintaan OTP dibuka di WhatsApp Admin");
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const kelas = document.getElementById('regClass').value.trim();
+            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const password = document.getElementById('regPassword').value;
+            const inputOtp = document.getElementById('regOtpInput').value.trim();
+
+            if (!username) {
+                showToast("Username tidak valid");
+                return;
+            }
+            if (!generatedOtpCode) {
+                showToast("Silakan klik tombol 'Minta Kode OTP via WA Admin' terlebih dahulu");
+                return;
+            }
+            if (inputOtp !== generatedOtpCode) {
+                showToast("Kode OTP salah! Pastikan sesuai dengan yang diberikan Admin");
+                return;
+            }
+
+            const defaultPhoto = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(name.charAt(0).toUpperCase());
+
+            const finishLocalRegister = (userObj) => {
+                accounts[username] = {
+                    username,
+                    password,
+                    name: userObj.name || name,
+                    kelas: userObj.kelas || kelas,
+                    photo: userObj.photo || defaultPhoto,
+                    role: userObj.role || 'user',
+                    updatedAt: userObj.updatedAt || Date.now()
+                };
+                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+
+                // Reset OTP setelah berhasil daftar
+                generatedOtpCode = null;
+                document.getElementById('otpInputContainer').classList.add('hidden');
+                document.getElementById('regOtpInput').value = '';
+
+                currentUser = username;
+                localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+                loadUserData();
+                updateAuthUI();
+                renderProfile();
+                renderScheduleTable();
+                renderSubjectsSheet();
+                renderAllNotes();
+                document.getElementById('registerForm').reset();
+                closeModal('authModal');
+                showToast(`Akun berhasil dibuat! Selamat datang, ${name}`);
+            };
+
+            // Jika dijalankan di Google Apps Script, daftarkan ke sheet 'Pengguna' & buat sheet baru otomatis
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                showToast("Mendaftarkan akun & membuat sheet baru...");
+                google.script.run
+                    .withSuccessHandler(function(res) {
+                        if (res && res.success) {
+                            finishLocalRegister(res.user);
+                        } else {
+                            showToast(res ? res.message : "Gagal mendaftar di Spreadsheet");
+                        }
+                    })
+                    .withFailureHandler(function(err) {
+                        console.error(err);
+                        showToast("Gagal terhubung ke Spreadsheet: " + err.message);
+                    })
+                    .registerAccount({ username, password, name, kelas, photo: defaultPhoto });
+                return;
+            }
+
+            if (accounts[username]) {
+                showToast("Username sudah digunakan, pilih username lain");
+                return;
+            }
+            finishLocalRegister({ name, kelas, photo: defaultPhoto, role: 'user', updatedAt: Date.now() });
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEY_ACTIVE_USER);
+            resetInMemoryData();
+            updateAuthUI();
+            renderProfile();
+            renderScheduleTable();
+            renderSubjectsSheet();
+            renderAllNotes();
+            showToast("Anda telah keluar. Semua data disembunyikan.");
+        }
+        // Render Tabel Jadwal Beranda (Dengan penggabungan sel / colspan)
+        function renderScheduleTable() {
+            const tbody = document.getElementById('scheduleTableBody');
+            tbody.innerHTML = '';
+
+            DAYS.forEach(day => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 transition';
+
+                // Kolom Nama Hari (Sticky kiri)
+                const tdDay = document.createElement('td');
+                tdDay.className = 'sticky left-0 z-10 bg-slate-50 px-3 py-2 font-bold text-slate-700 border border-slate-300';
+                tdDay.textContent = day;
+                tr.appendChild(tdDay);
+
+                // Kolom Jam ke 1 - 11 dengan penggabungan jadwal yang sama & berurutan
+                let i = 0;
+                while (i < PERIODS.length) {
+                    const period = PERIODS[i];
+                    const key = `${day}-${period}`;
+                    const subject = schedule[key] || '';
+
+                    if (subject) {
+                        // Cek berapa jam berturut-turut memiliki mata pelajaran yang sama
+                        let span = 1;
+                        while (i + span < PERIODS.length) {
+                            const nextKey = `${day}-${PERIODS[i + span]}`;
+                            if (schedule[nextKey] && schedule[nextKey].toLowerCase() === subject.toLowerCase()) {
+                                span++;
+                            } else {
+                                break;
+                            }
+                        }
+
+                        const endPeriod = period + span - 1;
+                        const color = getSubjectColor(subject);
+                        const noteCount = notes.filter(n => n.subject.toLowerCase() === subject.toLowerCase()).length;
+
+                        const td = document.createElement('td');
+                        td.colSpan = span;
+                        td.className = 'p-1 border border-slate-300 align-middle text-center';
+
+                        td.innerHTML = `
+                            <button onclick="handleFilledCellClick('${day}', ${period}, ${endPeriod}, '${escapeHtml(subject)}')"
+                                class="w-full h-full min-h-[44px] px-1.5 py-1.5 rounded-lg ${color.bg} border ${color.border} ${color.text} font-semibold text-[11px] transition flex flex-col items-center justify-center gap-0.5 shadow-xs active:scale-95">
+                                <span class="leading-tight break-words line-clamp-2">${escapeHtml(subject)}</span>
+                                ${noteCount > 0 ? `<span class="inline-flex items-center gap-1 text-[9px] font-medium bg-white ${color.badge} px-1.5 py-0.5 rounded-full border"><i class="fa-solid fa-note-sticky"></i> ${noteCount}</span>` : ''}
+                            </button>
+                        `;
+                        tr.appendChild(td);
+                        i += span;
+                    } else {
+                        // Sel kosong tidak lagi memiliki tombol tambah langsung
+                        const td = document.createElement('td');
+                        td.className = 'p-1 border border-slate-300 align-middle text-center bg-white';
+                        td.innerHTML = `<div class="w-full h-full min-h-[44px]"></div>`;
+                        tr.appendChild(td);
+                        i++;
+                    }
+                }
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Saat sel jadwal yang sudah terisi diklik
+        function handleFilledCellClick(day, startPeriod, endPeriod, subject) {
+            selectedCell = { day, startPeriod, endPeriod, subject };
+            const timeText = startPeriod === endPeriod
+                ? `${day} • Jam ke-${startPeriod}`
+                : `${day} • Jam ke-${startPeriod} s/d ${endPeriod}`;
+            document.getElementById('actionModalSubject').textContent = subject;
+            document.getElementById('actionModalTime').textContent = timeText;
+            openModal('actionModal');
+        }
+
+        // Buka Modal Input Jadwal
+        function openScheduleModal(day = 'Senin', startPeriod = 1, endPeriod = 1, subject = '') {
+            if (!requireLogin()) return;
+            populateSubjectOptions();
+            document.getElementById('inputDay').value = day;
+            document.getElementById('inputPeriodStart').value = startPeriod;
+            document.getElementById('inputPeriodEnd').value = endPeriod;
+            document.getElementById('inputSubject').value = subject;
+            openModal('scheduleModal');
+        }
+
+        // Simpan Jadwal Baru (mendukung rentang jam)
+        function saveSchedule(e) {
+            e.preventDefault();
+            if (!requireLogin()) return;
+            const day = document.getElementById('inputDay').value;
+            let startPeriod = parseInt(document.getElementById('inputPeriodStart').value);
+            let endPeriod = parseInt(document.getElementById('inputPeriodEnd').value);
+            const subject = document.getElementById('inputSubject').value.trim();
+
+            if (!subject) return;
+
+            if (endPeriod < startPeriod) {
+                endPeriod = startPeriod;
+            }
+
+            for (let p = startPeriod; p <= endPeriod; p++) {
+                schedule[`${day}-${p}`] = subject;
+            }
+            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+
+            // Otomatis simpan ke sheet Mata Pelajaran jika belum ada
+            if (!subjects.some(s => s.toLowerCase() === subject.toLowerCase())) {
+                subjects.push(subject);
+                localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+                if (typeof google !== 'undefined' && google.script && google.script.run) {
+                    google.script.run.saveUserSubjects(profile.name, subjects);
+                }
+            }
+
+            // Sinkronkan jadwal ke Spreadsheet
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveUserSchedule(profile.name, schedule);
+            }
+
+            renderScheduleTable();
+            renderSubjectsSheet();
+            closeModal('scheduleModal');
+            const labelJam = startPeriod === endPeriod ? `Jam ${startPeriod}` : `Jam ${startPeriod}-${endPeriod}`;
+            showToast(`Jadwal ${subject} (${day}, ${labelJam}) disimpan`);
+        }
+
+        // Render Sheet Mata Pelajaran
+        function renderSubjectsSheet() {
+            const tbody = document.getElementById('subjectsTableBody');
+            const badge = document.getElementById('subjectCountBadge');
+            if (!tbody || !badge) return;
+
+            badge.textContent = `${subjects.length} Mata Pelajaran`;
+
+            if (subjects.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-slate-400 text-sm">
+                            Belum ada mata pelajaran tersimpan. Tambahkan melalui tombol <strong>Input Jadwal</strong>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = subjects.map((subj, idx) => {
+                const color = getSubjectColor(subj);
+                const jamCount = Object.values(schedule).filter(s => s.toLowerCase() === subj.toLowerCase()).length;
+                const noteCount = notes.filter(n => n.subject.toLowerCase() === subj.toLowerCase()).length;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-2.5 text-center font-medium text-slate-500 border border-slate-200">${idx + 1}</td>
+                        <td class="px-4 py-2.5 border border-slate-200">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${color.bg} border ${color.border} ${color.text} font-semibold text-xs">
+                                ${escapeHtml(subj)}
+                            </span>
+                        </td>
+                        <td class="px-4 py-2.5 text-center text-slate-700 font-medium border border-slate-200">${jamCount} Jam</td>
+                        <td class="px-4 py-2.5 text-center text-slate-700 font-medium border border-slate-200">${noteCount}</td>
+                        <td class="px-4 py-2.5 text-center border border-slate-200">
+                            <button onclick="openNotesForSubject('${escapeHtml(subj)}')" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold" title="Lihat Materi">
+                                <i class="fa-solid fa-eye mr-1"></i>Lihat
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openNotesForSubject(subject) {
+            selectedCell = { day: '-', startPeriod: 1, endPeriod: 1, subject };
+            openViewNotesModal();
+        }
+
+        function openAddSubjectModal() {
+            if (!requireLogin()) return;
+            document.getElementById('newSubjectName').value = '';
+            openModal('addSubjectModal');
+            setTimeout(() => document.getElementById('newSubjectName').focus(), 100);
+        }
+
+        function saveNewSubject(e) {
+            e.preventDefault();
+            if (!requireLogin()) return;
+            const subject = document.getElementById('newSubjectName').value.trim();
+            if (!subject) return;
+
+            if (subjects.some(s => s.toLowerCase() === subject.toLowerCase())) {
+                showToast(`Mata pelajaran "${subject}" sudah ada`);
+                return;
+            }
+
+            subjects.push(subject);
+            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveUserSubjects(profile.name, subjects);
+            }
+            renderSubjectsSheet();
+            closeModal('addSubjectModal');
+            showToast(`Mata pelajaran "${subject}" berhasil ditambahkan`);
+        }
+
+        function editSelectedSchedule() {
+            if (!requireLogin()) return;
+            closeModal('actionModal');
+            openScheduleModal(selectedCell.day, selectedCell.startPeriod, selectedCell.endPeriod, selectedCell.subject);
+        }
+
+        function deleteSelectedSchedule() {
+            if (!requireLogin()) return;
+            for (let p = selectedCell.startPeriod; p <= selectedCell.endPeriod; p++) {
+                delete schedule[`${selectedCell.day}-${p}`];
+            }
+            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.saveUserSchedule(profile.name, schedule);
+            }
+            renderScheduleTable();
+            closeModal('actionModal');
+            showToast("Jadwal berhasil dihapus");
+        }
+
+        // Buka Modal Masukkan Catatan
+        function openAddNoteModal() {
+            closeModal('actionModal');
+            document.getElementById('noteModalSubtitle').textContent = `Mata Pelajaran: ${selectedCell.subject}`;
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteDate').valueAsDate = new Date();
+            removeNotePhoto();
+            removeNoteAudio();
+            openModal('noteModal');
+        }
+
+        function openAddNoteModalFromView() {
+            closeModal('viewNotesModal');
+            openAddNoteModal();
+        }
+
+        // Handler Foto
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                currentNotePhoto = evt.target.result;
+                document.getElementById('notePhotoImg').src = currentNotePhoto;
+                document.getElementById('notePhotoPreview').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeNotePhoto() {
+            currentNotePhoto = null;
+            document.getElementById('notePhotoInput').value = '';
+            document.getElementById('notePhotoImg').src = '';
+            document.getElementById('notePhotoPreview').classList.add('hidden');
+        }
+
+        // Handler Voice Note (Rekam & Upload)
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('btnRecordVoice');
+            const status = document.getElementById('recordStatus');
+
+            if (isRecording) {
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                }
+                isRecording = false;
+                btn.className = 'flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+                btn.innerHTML = '<i class="fa-solid fa-microphone"></i><span>Rekam</span>';
+                status.classList.add('hidden');
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast("Browser tidak mendukung perekaman suara");
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        currentNoteAudio = reader.result;
+                        document.getElementById('noteAudioPlayer').src = currentNoteAudio;
+                        document.getElementById('noteAudioPreview').classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(audioBlob);
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                btn.className = 'flex-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+                btn.innerHTML = '<i class="fa-solid fa-stop"></i><span>Stop</span>';
+                status.classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                showToast("Izin mikrofon ditolak atau tidak tersedia");
+            }
+        }
+
+        function handleAudioUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                currentNoteAudio = evt.target.result;
+                document.getElementById('noteAudioPlayer').src = currentNoteAudio;
+                document.getElementById('noteAudioPreview').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeNoteAudio() {
+            if (isRecording) {
+                toggleVoiceRecording();
+            }
+            currentNoteAudio = null;
+            document.getElementById('noteAudioInput').value = '';
+            const player = document.getElementById('noteAudioPlayer');
+            player.pause();
+            player.src = '';
+            document.getElementById('noteAudioPreview').classList.add('hidden');
+        }
+
+        // Simpan Catatan Baru
+        function saveNote(e) {
+            e.preventDefault();
+            if (isRecording) {
+                showToast("Hentikan rekaman suara terlebih dahulu");
+                return;
+            }
+            const newNote = {
+                id: 'note-' + Date.now(),
+                subject: selectedCell.subject,
+                date: document.getElementById('noteDate').value,
+                title: document.getElementById('noteTitle').value.trim(),
+                content: document.getElementById('noteContent').value.trim(),
+                photo: currentNotePhoto,
+                audio: currentNoteAudio,
+                createdAt: Date.now()
+            };
+
+            notes.unshift(newNote);
+            try {
+                localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+            } catch (err) {
+                console.error(err);
+                showToast("Penyimpanan browser penuh, coba kurangi ukuran foto/audio");
+                notes.shift();
+                return;
+            }
+
+            renderScheduleTable();
+            renderAllNotes();
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.addUserNote(profile.name, newNote);
+            }
+            closeModal('noteModal');
+            showToast("Catatan pelajaran berhasil disimpan!");
+        }
+
+        // Buka Modal Lihat Materi Tersimpan
+        function openViewNotesModal() {
+            closeModal('actionModal');
+            const subject = selectedCell.subject;
+            document.getElementById('viewNotesTitle').textContent = `Materi: ${subject}`;
+            const filtered = notes.filter(n => n.subject.toLowerCase() === subject.toLowerCase());
+            document.getElementById('viewNotesSubtitle').textContent = `${filtered.length} catatan tersimpan`;
+
+            const container = document.getElementById('viewNotesList');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <i class="fa-regular fa-folder-open text-4xl mb-3"></i>
+                        <p class="text-sm font-medium text-slate-600">Belum ada materi tersimpan</p>
+                        <p class="text-xs mt-1">Klik tombol "Tambah Catatan Baru" di bawah untuk mulai mencatat.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = filtered.map(n => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-slate-800">${escapeHtml(n.title)}</h4>
+                                <p class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(n.date)}</p>
+                            </div>
+                            <button onclick="deleteNote('${n.id}', true)" class="text-slate-400 hover:text-rose-600 text-xs p-1" title="Hapus Catatan">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed pt-1 border-t border-slate-200/70">${escapeHtml(n.content)}</p>
+                        ${n.photo ? `<div class="pt-1"><img src="${n.photo}" alt="Lampiran Foto" class="w-full max-h-64 object-contain rounded-lg border border-slate-200 bg-white"></div>` : ''}
+                        ${n.audio ? `<div class="pt-1"><p class="text-[11px] font-semibold text-slate-500 mb-1"><i class="fa-solid fa-microphone text-emerald-600 mr-1"></i>Voice Note</p><audio controls src="${n.audio}" class="w-full h-9"></audio></div>` : ''}
+                    </div>
+                `).join('');
+            }
+            openModal('viewNotesModal');
+        }
+
+        // Render Semua Catatan di Halaman "Semua Catatan"
+        function renderAllNotes() {
+            const container = document.getElementById('allNotesContainer');
+            const query = (document.getElementById('searchNotesInput').value || '').toLowerCase();
+
+            const filtered = notes.filter(n =>
+                n.subject.toLowerCase().includes(query) ||
+                n.title.toLowerCase().includes(query) ||
+                n.content.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-400">
+                        <i class="fa-regular fa-note-sticky text-4xl mb-3"></i>
+                        <p class="text-sm font-medium text-slate-600">Tidak ada catatan ditemukan</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(n => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">${escapeHtml(n.subject)}</span>
+                        <button onclick="deleteNote('${n.id}', false)" class="text-slate-400 hover:text-rose-600 text-xs p-1" title="Hapus Catatan">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">${escapeHtml(n.title)}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(n.date)}</p>
+                    </div>
+                    <p class="text-sm text-slate-600 whitespace-pre-line line-clamp-4 flex-1">${escapeHtml(n.content)}</p>
+                    ${n.photo ? `<img src="${n.photo}" alt="Lampiran Foto" class="w-full h-36 object-cover rounded-xl border border-slate-200">` : ''}
+                    ${n.audio ? `<div class="pt-1"><audio controls src="${n.audio}" class="w-full h-8"></audio></div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function deleteNote(id, fromModal) {
+            if (!requireLogin()) return;
+            notes = notes.filter(n => n.id !== id);
+            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run.deleteUserNote(profile.name, id);
+            }
+            renderScheduleTable();
+            renderAllNotes();
+            if (fromModal) openViewNotesModal();
+            showToast("Catatan berhasil dihapus");
+        }
+
+        // Pengaturan Profil
+        function renderProfile() {
+            document.getElementById('sidebarName').textContent = profile.name;
+            document.getElementById('sidebarClass').textContent = profile.kelas;
+            document.getElementById('sidebarPhoto').src = profile.photo;
+
+            const roleBadge = document.getElementById('sidebarRoleBadge');
+            if (roleBadge) {
+                if (currentUser && profile.role) {
+                    roleBadge.classList.remove('hidden');
+                    if (profile.role === 'admin') {
+                        roleBadge.textContent = 'ADMIN';
+                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200';
+                    } else {
+                        roleBadge.textContent = 'USER';
+                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200';
+                    }
+                } else {
+                    roleBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        function resetProfilePhotoPreview() {
+            tempProfilePhotoDataUrl = '';
+            document.getElementById('profPhotoFileInput').value = '';
+            document.getElementById('profPhotoInput').value = '';
+            const nameVal = document.getElementById('profNameInput').value.trim() || 'S';
+            document.getElementById('profPhotoPreview').src = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(nameVal.charAt(0).toUpperCase());
+        }
+
+        // Menangani unggah foto profil manual dari perangkat (kompresi ringan agar aman disimpan di Google Sheets & localStorage)
+        function handleProfilePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 200; // Ukuran kecil agar muat di sel Google Sheets (batas 50.000 karakter)
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxSize) {
+                            height = Math.round(height * (maxSize / width));
+                            width = maxSize;
+                        }
+                    } else {
+                        if (height > maxSize) {
+                            width = Math.round(width * (maxSize / height));
+                            height = maxSize;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    tempProfilePhotoDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    document.getElementById('profPhotoPreview').src = tempProfilePhotoDataUrl;
+                    document.getElementById('profPhotoInput').value = '';
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Sinkronisasi pratinjau saat URL foto diketik manual
+        function syncProfileUrlPreview() {
+            const url = document.getElementById('profPhotoInput').value.trim();
+            if (url) {
+                tempProfilePhotoDataUrl = null;
+                document.getElementById('profPhotoFileInput').value = '';
+                document.getElementById('profPhotoPreview').src = url;
+            }
+        }
+
+        function openProfileModal() {
+            if (!requireLogin()) return;
+            document.getElementById('profNameInput').value = profile.name;
+            document.getElementById('profClassInput').value = profile.kelas;
+            document.getElementById('profPhotoFileInput').value = '';
+            const isDataUrl = profile.photo.startsWith('data:');
+            document.getElementById('profPhotoInput').value = (profile.photo.includes('placehold.co') || isDataUrl) ? '' : profile.photo;
+            document.getElementById('profPhotoPreview').src = profile.photo;
+            tempProfilePhotoDataUrl = isDataUrl ? profile.photo : null;
+            openModal('profileModal');
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            if (!requireLogin()) return;
+            profile.name = document.getElementById('profNameInput').value.trim();
+            profile.kelas = document.getElementById('profClassInput').value.trim();
+            const photoUrl = document.getElementById('profPhotoInput').value.trim();
+
+            if (tempProfilePhotoDataUrl) {
+                profile.photo = tempProfilePhotoDataUrl;
+            } else if (photoUrl) {
+                profile.photo = photoUrl;
+            } else {
+                profile.photo = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(profile.name.charAt(0).toUpperCase());
+            }
+            profile.updatedAt = Date.now();
+
+            try {
+                if (accounts[currentUser]) {
+                    accounts[currentUser].name = profile.name;
+                    accounts[currentUser].kelas = profile.kelas;
+                    accounts[currentUser].photo = profile.photo;
+                    accounts[currentUser].updatedAt = profile.updatedAt;
+                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Ukuran foto terlalu besar untuk disimpan di browser");
+                return;
+            }
+
+            renderProfile();
+            closeModal('profileModal');
+
+            // Simpan otomatis ke Sheet 'Pengguna' jika dijalankan di Google Apps Script
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                showToast("Menyimpan profil ke Sheet Pengguna...");
+                google.script.run
+                    .withSuccessHandler(function(res) {
+                        if (res && res.success) {
+                            showToast("Profil & foto berhasil disimpan di Sheet Pengguna");
+                        } else {
+                            showToast("Gagal menyimpan ke Sheet: " + (res ? res.message : 'Unknown error'));
+                        }
+                    })
+                    .withFailureHandler(function(err) {
+                        console.error(err);
+                        showToast("Profil tersimpan lokal, gagal sinkron ke Sheet");
+                    })
+                    .updateUserProfile(currentUser, profile.name, profile.kelas, profile.photo);
+            } else {
+                showToast("Profil & foto berhasil diperbarui");
+            }
+        }
+
+        // Navigasi Halaman
+        function switchPage(page) {
+            document.getElementById('page-beranda').classList.toggle('hidden', page !== 'beranda');
+            document.getElementById('page-mapel').classList.toggle('hidden', page !== 'mapel');
+            document.getElementById('page-catatan').classList.toggle('hidden', page !== 'catatan');
+
+            const navBeranda = document.getElementById('nav-beranda');
+            const navMapel = document.getElementById('nav-mapel');
+            const navCatatan = document.getElementById('nav-catatan');
+
+            const activeCls = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+            const inactiveCls = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
+
+            navBeranda.className = page === 'beranda' ? activeCls : inactiveCls;
+            navMapel.className = page === 'mapel' ? activeCls : inactiveCls;
+            navCatatan.className = page === 'catatan' ? activeCls : inactiveCls;
+
+            if (page === 'beranda') {
+                document.getElementById('pageSubtitle').textContent = 'Jadwal Mata Pelajaran Mingguan';
+            } else if (page === 'mapel') {
+                document.getElementById('pageSubtitle').textContent = 'Sheet Daftar Mata Pelajaran';
+                renderSubjectsSheet();
+            } else {
+                document.getElementById('pageSubtitle').textContent = 'Semua Arsip Catatan Pelajaran';
+                renderAllNotes();
+            }
+
+            // Tutup sidebar di mobile setelah klik menu
+            if (window.innerWidth < 1024) toggleSidebar();
+        }
+
+        // Utilitas Modal & Sidebar
+        function toggleSettingsMenu() {
+            const submenu = document.getElementById('settingsSubmenu');
+            const chevron = document.getElementById('settingsChevron');
+            submenu.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // Toast Notifikasi
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Helper Keamanan & Format Tanggal
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return new Date(dateStr).toLocaleDateString('id-ID', options);
+        }
+    </script>
+</body>
+</html>

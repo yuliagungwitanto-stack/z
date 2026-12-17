@@ -803,7 +803,7 @@
             profile = {
                 name: acc.name,
                 kelas: acc.kelas,
-                photo: acc.photo || ('https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(acc.name.charAt(0).toUpperCase())),
+                photo: normalizeDrivePhotoUrl(acc.photo) || ('https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(acc.name.charAt(0).toUpperCase())),
                 role: acc.role || 'user',
                 updatedAt: acc.updatedAt || Date.now()
             };
@@ -1165,12 +1165,17 @@
             const password = document.getElementById('loginPassword').value;
 
             const finishLogin = (user, uData) => {
+                const existingAcc = accounts[user.username];
+                const serverPhoto = normalizeDrivePhotoUrl(user.photo);
+                const keepLocalPhoto = existingAcc && existingAcc.photo && (!serverPhoto || serverPhoto.includes('placehold.co'));
+                const finalPhoto = keepLocalPhoto ? existingAcc.photo : (serverPhoto || ('https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent((user.name || 'U').charAt(0).toUpperCase())));
+
                 accounts[user.username] = {
                     username: user.username,
                     password: password,
                     name: user.name,
                     kelas: user.kelas,
-                    photo: user.photo,
+                    photo: finalPhoto,
                     role: user.role || 'user',
                     updatedAt: user.updatedAt || Date.now()
                 };
@@ -2220,12 +2225,25 @@
             renderProfile();
             closeModal('profileModal');
 
+            const applyServerSavedPhoto = (res) => {
+                if (res && res.photo) {
+                    const cleanUrl = normalizeDrivePhotoUrl(res.photo);
+                    profile.photo = cleanUrl;
+                    if (accounts[currentUser]) {
+                        accounts[currentUser].photo = cleanUrl;
+                        localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                    }
+                    renderProfile();
+                }
+            };
+
             // Simpan otomatis ke Sheet 'data admin' / 'data user' jika dijalankan di Google Apps Script atau GitHub Pages
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 showToast("Menyimpan profil ke Spreadsheet...");
                 google.script.run
                     .withSuccessHandler(function(res) {
                         if (res && res.success) {
+                            applyServerSavedPhoto(res);
                             showToast("Profil & foto berhasil disimpan di Spreadsheet");
                         } else {
                             showToast("Gagal menyimpan ke Sheet: " + (res ? res.message : 'Unknown error'));
@@ -2246,6 +2264,7 @@
                 })
                     .then(res => {
                         if (res && res.success) {
+                            applyServerSavedPhoto(res);
                             showToast("Profil & foto berhasil disimpan di Spreadsheet");
                         } else {
                             showToast("Gagal menyimpan ke Sheet: " + (res ? res.message : 'Unknown error'));
@@ -2333,6 +2352,15 @@
         }
 
         // Helper Keamanan & Format Tanggal
+        function normalizeDrivePhotoUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            const match = url.match(/drive\.google\.com\/uc\?export=view&id=([^&]+)/);
+            if (match && match[1]) {
+                return 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w400';
+            }
+            return url;
+        }
+
         function escapeHtml(text) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
             return String(text).replace(/[&<>"']/g, m => map[m]);

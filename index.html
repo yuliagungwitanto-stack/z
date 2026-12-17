@@ -609,6 +609,18 @@
         const STORAGE_KEY_ACTIVE_USER = 'bp_active_user';
         const ADMIN_WA_NUMBER = '6281329010779';
 
+        // Helper untuk memanggil Google Apps Script dari GitHub Pages (menggunakan fetch POST)
+        async function callGasApi(action, payload = {}) {
+            const response = await fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify({ action, ...payload })
+            });
+            return await response.json();
+        }
+
         // State Aplikasi
         let generatedOtpCode = null;
         let currentUser = null; // username pengguna yang sedang login (null = belum login)
@@ -799,42 +811,43 @@
             const username = document.getElementById('loginUsername').value.trim().toLowerCase().replace(/\s+/g, '');
             const password = document.getElementById('loginPassword').value;
 
-            // Jika dijalankan di Google Apps Script, sinkronkan login dari Spreadsheet
+            const finishLogin = (user, uData) => {
+                accounts[user.username] = {
+                    username: user.username,
+                    password: password,
+                    name: user.name,
+                    kelas: user.kelas,
+                    photo: user.photo,
+                    role: user.role || 'user',
+                    updatedAt: user.updatedAt || Date.now()
+                };
+                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+
+                currentUser = user.username;
+                localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+
+                localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify((uData && uData.schedule) || {}));
+                localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify((uData && uData.subjects) || []));
+                localStorage.setItem(getUserStorageKey('notes'), JSON.stringify((uData && uData.notes) || []));
+
+                loadUserData();
+                updateAuthUI();
+                renderProfile();
+                renderScheduleTable();
+                renderSubjectsSheet();
+                renderAllNotes();
+                document.getElementById('loginForm').reset();
+                closeModal('authModal');
+                showToast(`Selamat datang kembali, ${profile.name}`);
+            };
+
+            // Jika dijalankan di Google Apps Script
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 showToast("Memeriksa akun di Spreadsheet...");
                 google.script.run
                     .withSuccessHandler(function(res) {
                         if (res && res.success) {
-                            const user = res.user;
-                            accounts[user.username] = {
-                                username: user.username,
-                                password: password,
-                                name: user.name,
-                                kelas: user.kelas,
-                                photo: user.photo,
-                                role: user.role || 'user',
-                                updatedAt: user.updatedAt || Date.now()
-                            };
-                            localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-
-                            currentUser = user.username;
-                            localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
-
-                            // Simpan data dari sheet user ke localStorage
-                            const uData = res.data || { schedule: {}, subjects: [], notes: [] };
-                            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(uData.schedule || {}));
-                            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(uData.subjects || []));
-                            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(uData.notes || []));
-
-                            loadUserData();
-                            updateAuthUI();
-                            renderProfile();
-                            renderScheduleTable();
-                            renderSubjectsSheet();
-                            renderAllNotes();
-                            document.getElementById('loginForm').reset();
-                            closeModal('authModal');
-                            showToast(`Selamat datang kembali, ${profile.name}`);
+                            finishLogin(res.user, res.data);
                         } else {
                             showToast(res ? res.message : "Username atau password salah");
                         }
@@ -847,6 +860,24 @@
                 return;
             }
 
+            // Jika dijalankan di GitHub Pages (fetch ke GAS_WEB_APP_URL)
+            if (GAS_WEB_APP_URL) {
+                showToast("Memeriksa akun di Spreadsheet...");
+                callGasApi('loginAccount', { username, password })
+                    .then(res => {
+                        if (res && res.success) {
+                            finishLogin(res.user, res.data);
+                        } else {
+                            showToast(res ? res.message : "Username atau password salah");
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showToast("Gagal terhubung ke Spreadsheet");
+                    });
+                return;
+            }
+
             if (!accounts[username]) {
                 showToast("Username tidak ditemukan, silakan daftar terlebih dahulu");
                 return;
@@ -855,18 +886,11 @@
                 showToast("Password salah!");
                 return;
             }
-
-            currentUser = username;
-            localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
-            loadUserData();
-            updateAuthUI();
-            renderProfile();
-            renderScheduleTable();
-            renderSubjectsSheet();
-            renderAllNotes();
-            document.getElementById('loginForm').reset();
-            closeModal('authModal');
-            showToast(`Selamat datang kembali, ${profile.name}`);
+            finishLogin(accounts[username], {
+                schedule: JSON.parse(localStorage.getItem(`bp_u_${username}_schedule`) || '{}'),
+                subjects: JSON.parse(localStorage.getItem(`bp_u_${username}_subjects`) || '[]'),
+                notes: JSON.parse(localStorage.getItem(`bp_u_${username}_notes`) || '[]')
+            });
         }
 
         function requestOtpViaWhatsApp() {
@@ -965,6 +989,26 @@
                         showToast("Gagal terhubung ke Spreadsheet: " + err.message);
                     })
                     .registerAccount({ username, password, name, kelas, photo: defaultPhoto });
+                return;
+            }
+
+            // Jika dijalankan di GitHub Pages, kirim POST ke Web App Google Apps Script
+            if (GAS_WEB_APP_URL) {
+                showToast("Mendaftarkan akun & membuat sheet baru...");
+                callGasApi('registerAccount', {
+                    data: { username, password, name, kelas, photo: defaultPhoto }
+                })
+                    .then(res => {
+                        if (res && res.success) {
+                            finishLocalRegister(res.user);
+                        } else {
+                            showToast(res ? res.message : "Gagal mendaftar di Spreadsheet");
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showToast("Gagal terhubung ke Spreadsheet. Pastikan URL Web App sudah di-deploy ulang.");
+                    });
                 return;
             }
 
@@ -1099,12 +1143,16 @@
                 localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
                 if (typeof google !== 'undefined' && google.script && google.script.run) {
                     google.script.run.saveUserSubjects(profile.name, subjects);
+                } else if (GAS_WEB_APP_URL) {
+                    callGasApi('saveUserSubjects', { userName: profile.name, subjectsArr: subjects }).catch(console.error);
                 }
             }
 
             // Sinkronkan jadwal ke Spreadsheet
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveUserSchedule(profile.name, schedule);
+            } else if (GAS_WEB_APP_URL) {
+                callGasApi('saveUserSchedule', { userName: profile.name, scheduleObj: schedule }).catch(console.error);
             }
 
             renderScheduleTable();
@@ -1185,6 +1233,8 @@
             localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveUserSubjects(profile.name, subjects);
+            } else if (GAS_WEB_APP_URL) {
+                callGasApi('saveUserSubjects', { userName: profile.name, subjectsArr: subjects }).catch(console.error);
             }
             renderSubjectsSheet();
             closeModal('addSubjectModal');
@@ -1205,6 +1255,8 @@
             localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.saveUserSchedule(profile.name, schedule);
+            } else if (GAS_WEB_APP_URL) {
+                callGasApi('saveUserSchedule', { userName: profile.name, scheduleObj: schedule }).catch(console.error);
             }
             renderScheduleTable();
             closeModal('actionModal');
@@ -1357,6 +1409,8 @@
             renderAllNotes();
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.addUserNote(profile.name, newNote);
+            } else if (GAS_WEB_APP_URL) {
+                callGasApi('addUserNote', { userName: profile.name, note: newNote }).catch(console.error);
             }
             closeModal('noteModal');
             showToast("Catatan pelajaran berhasil disimpan!");
@@ -1446,6 +1500,8 @@
             localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 google.script.run.deleteUserNote(profile.name, id);
+            } else if (GAS_WEB_APP_URL) {
+                callGasApi('deleteUserNote', { userName: profile.name, noteId: id }).catch(console.error);
             }
             renderScheduleTable();
             renderAllNotes();
@@ -1560,26 +1616,7 @@
             } else {
                 profile.photo = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(profile.name.charAt(0).toUpperCase());
             }
-            profile.updatedAt = Date.now();
-
-            try {
-                if (accounts[currentUser]) {
-                    accounts[currentUser].name = profile.name;
-                    accounts[currentUser].kelas = profile.kelas;
-                    accounts[currentUser].photo = profile.photo;
-                    accounts[currentUser].updatedAt = profile.updatedAt;
-                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-                }
-            } catch (err) {
-                console.error(err);
-                showToast("Ukuran foto terlalu besar untuk disimpan di browser");
-                return;
-            }
-
-            renderProfile();
-            closeModal('profileModal');
-
-            // Simpan otomatis ke Sheet 'Pengguna' jika dijalankan di Google Apps Script
+            // Simpan otomatis ke Sheet 'Pengguna' jika dijalankan di Google Apps Script atau GitHub Pages
             if (typeof google !== 'undefined' && google.script && google.script.run) {
                 showToast("Menyimpan profil ke Sheet Pengguna...");
                 google.script.run
@@ -1595,6 +1632,25 @@
                         showToast("Profil tersimpan lokal, gagal sinkron ke Sheet");
                     })
                     .updateUserProfile(currentUser, profile.name, profile.kelas, profile.photo);
+            } else if (GAS_WEB_APP_URL) {
+                showToast("Menyimpan profil ke Sheet Pengguna...");
+                callGasApi('updateUserProfile', {
+                    username: currentUser,
+                    name: profile.name,
+                    kelas: profile.kelas,
+                    photo: profile.photo
+                })
+                    .then(res => {
+                        if (res && res.success) {
+                            showToast("Profil & foto berhasil disimpan di Sheet Pengguna");
+                        } else {
+                            showToast("Gagal menyimpan ke Sheet: " + (res ? res.message : 'Unknown error'));
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showToast("Profil tersimpan lokal, gagal sinkron ke Sheet");
+                    });
             } else {
                 showToast("Profil & foto berhasil diperbarui");
             }

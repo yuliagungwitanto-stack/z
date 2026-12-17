@@ -746,20 +746,6 @@
                 const savedAccounts = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
                 accounts = savedAccounts ? JSON.parse(savedAccounts) : {};
 
-                // Buat akun admin default jika belum ada
-                if (!accounts['admin']) {
-                    accounts['admin'] = {
-                        username: 'admin',
-                        password: 'admin123',
-                        name: 'Administrator',
-                        kelas: 'Admin Sistem',
-                        photo: 'https://placehold.co/150x150/dc2626/ffffff?text=A',
-                        role: 'admin',
-                        updatedAt: Date.now()
-                    };
-                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-                }
-
                 const activeUser = localStorage.getItem(STORAGE_KEY_ACTIVE_USER);
                 if (activeUser && accounts[activeUser]) {
                     currentUser = activeUser;

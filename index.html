@@ -80,10 +80,19 @@
                     <i class="fa-solid fa-layer-group w-5 text-center"></i>
                     <span>Mata Pelajaran</span>
                 </button>
-                <button onclick="switchPage('catatan')" id="nav-catatan" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
-                    <i class="fa-solid fa-book-open w-5 text-center"></i>
-                    <span>Semua Catatan</span>
-                </button>
+                <div>
+                    <button onclick="toggleNotesNavMenu()" id="nav-catatan" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-book-open w-5 text-center"></i>
+                            <span>Semua Catatan</span>
+                        </span>
+                        <i id="catatanNavChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
+                    </button>
+                    <!-- Sub-menu daftar nama user untuk Semua Catatan (khusus Admin) -->
+                    <div id="manageNotesUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1">
+                        <!-- Dirender oleh JS -->
+                    </div>
+                </div>
 
                 <!-- Menu Pengaturan (Dropdown Sub-menu) -->
                 <div class="pt-1">
@@ -833,17 +842,40 @@
             if (chevron) chevron.classList.toggle('hidden', !isAdmin);
             const jadwalChevron = document.getElementById('jadwalSubChevron');
             if (jadwalChevron) jadwalChevron.classList.toggle('hidden', !isAdmin);
+            const catatanChevron = document.getElementById('catatanNavChevron');
+            if (catatanChevron) catatanChevron.classList.toggle('hidden', !isAdmin);
             if (!isAdmin) {
                 managedUser = null;
                 const sub = document.getElementById('manageUsersSubmenu');
                 if (sub) sub.classList.add('hidden');
                 const subJadwal = document.getElementById('manageScheduleUsersSubmenu');
                 if (subJadwal) subJadwal.classList.add('hidden');
+                const subCatatan = document.getElementById('manageNotesUsersSubmenu');
+                if (subCatatan) subCatatan.classList.add('hidden');
                 const banner = document.getElementById('adminManageBanner');
                 if (banner) banner.classList.add('hidden');
             } else {
                 loadAllUsersForAdmin();
             }
+        }
+
+        // Toggle sub-menu Semua Catatan (khusus Admin menampilkan daftar user)
+        function toggleNotesNavMenu() {
+            if (!requireLogin()) return;
+            if (profile.role !== 'admin') {
+                switchPage('catatan');
+                return;
+            }
+            const sub = document.getElementById('manageNotesUsersSubmenu');
+            const chevron = document.getElementById('catatanNavChevron');
+            if (sub) {
+                sub.classList.toggle('hidden');
+                if (chevron) chevron.classList.toggle('rotate-180');
+                if (!sub.classList.contains('hidden')) {
+                    loadAllUsersForAdmin();
+                }
+            }
+            switchPage('catatan');
         }
 
         // Toggle sub-sub menu Kelola Mata Pelajaran
@@ -938,6 +970,7 @@
         function renderAdminUsersSubmenu() {
             const container = document.getElementById('manageUsersSubmenu');
             const scheduleContainer = document.getElementById('manageScheduleUsersSubmenu');
+            const notesContainer = document.getElementById('manageNotesUsersSubmenu');
 
             // Saring hanya role 'user' dan hilangkan duplikat berdasarkan nama
             const seen = new Set();
@@ -986,6 +1019,25 @@
                     }).join('');
                 }
             }
+
+            if (notesContainer) {
+                if (onlyUsers.length === 0) {
+                    notesContainer.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
+                } else {
+                    notesContainer.innerHTML = onlyUsers.map(u => {
+                        const isActive = managedUser && managedUser.username === u.username;
+                        return `
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', 'catatan')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
+                                <span class="flex items-center gap-1.5 truncate">
+                                    <i class="fa-solid fa-user text-[10px]"></i>
+                                    <span class="truncate">${escapeHtml(u.name)}</span>
+                                </span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
         }
 
         function selectUserToManage(username, targetSection = 'mapel') {
@@ -995,6 +1047,8 @@
                 if (targetSection === 'jadwal') {
                     switchPage('beranda');
                     openScheduleModal();
+                } else if (targetSection === 'catatan') {
+                    switchPage('catatan');
                 } else {
                     switchPage('mapel');
                 }
@@ -1022,6 +1076,8 @@
                 if (targetSection === 'jadwal') {
                     switchPage('beranda');
                     openScheduleModal();
+                } else if (targetSection === 'catatan') {
+                    switchPage('catatan');
                 } else {
                     switchPage('mapel');
                 }
@@ -2219,7 +2275,9 @@
 
             navBeranda.className = page === 'beranda' ? activeCls : inactiveCls;
             navMapel.className = page === 'mapel' ? activeCls : inactiveCls;
-            navCatatan.className = page === 'catatan' ? activeCls : inactiveCls;
+            navCatatan.className = page === 'catatan'
+                ? 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
+                : 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
 
             if (page === 'beranda') {
                 document.getElementById('pageSubtitle').textContent = 'Jadwal Mata Pelajaran Mingguan';

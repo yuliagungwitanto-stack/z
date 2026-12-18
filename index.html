@@ -13,10 +13,21 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        html {
+            font-size: 14px;
+            scroll-behavior: smooth;
+        }
         body {
             font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            line-height: 1.5;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
+            background: radial-gradient(circle at top right, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+        }
+        /* Skala font lebih rapi & tidak terlalu zoom di Mode HP */
+        body.mobile-mode {
+            font-size: 0.875rem;
         }
         /* Custom scrollbar */
         .custom-scroll::-webkit-scrollbar {
@@ -36,7 +47,7 @@
         }
         /* Style Mode Gelap */
         body.dark-mode {
-            background-color: #0f172a !important;
+            background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 55%, #020617 100%) !important;
             color: #e2e8f0 !important;
         }
         body.dark-mode aside,
@@ -165,58 +176,58 @@
         button.text-white i.fa-solid,
         button.text-white i.fa-regular,
         button.text-white i.fa-brands {
-            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35))
-                    drop-shadow(0 -0.5px 0 rgba(255, 255, 255, 0.35));
+        /* ================= SENTUHAN ARTISTIK 3D PADA KARTU & PANEL ================= */
+        aside {
+            box-shadow: 4px 0 24px -10px rgba(15, 23, 42, 0.08);
         }
-        header h1 i.fa-book {
-            background: linear-gradient(135deg, #6366f1 0%, #4338ca 60%, #312e81 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 3px 4px rgba(79, 70, 229, 0.38));
+        header {
+            box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.12),
+                        inset 0 -1px 0 rgba(255, 255, 255, 0.7);
         }
-        #btnThemeToggle,
-        #btnModeMobile,
-        #btnModeDesktop,
-        #btnEditProfileIcon,
-        #subjectsTableBody button,
-        #allNotesContainer button,
-        #viewNotesList button {
-            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        main .bg-white.rounded-2xl {
+            box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12),
+                        0 3px 8px -2px rgba(15, 23, 42, 0.06),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #allNotesContainer > div:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 34px -14px rgba(79, 70, 229, 0.18),
+                        0 6px 12px -4px rgba(15, 23, 42, 0.08),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+        button.bg-indigo-600,
+        button.bg-emerald-600,
+        button.bg-rose-600 {
+            box-shadow: 0 4px 0 rgba(15, 23, 42, 0.18),
+                        0 8px 16px -6px rgba(79, 70, 229, 0.35),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.35);
             transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
         }
-        #btnThemeToggle:hover,
-        #btnModeMobile:hover,
-        #btnModeDesktop:hover,
-        #btnEditProfileIcon:hover,
-        #subjectsTableBody button:hover,
-        #allNotesContainer button:hover,
-        #viewNotesList button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(15, 23, 42, 0.12),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        button.bg-indigo-600:hover,
+        button.bg-emerald-600:hover,
+        button.bg-rose-600:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.2),
+                        0 12px 20px -6px rgba(79, 70, 229, 0.42),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
-        #btnThemeToggle:active,
-        #btnModeMobile:active,
-        #btnModeDesktop:active,
-        #btnEditProfileIcon:active,
-        #subjectsTableBody button:active,
-        #allNotesContainer button:active,
-        #viewNotesList button:active {
-            transform: translateY(1px);
-            box-shadow: inset 0 2px 3px rgba(15, 23, 42, 0.15);
+        button.bg-indigo-600:active,
+        button.bg-emerald-600:active,
+        button.bg-rose-600:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2),
+                        0 3px 6px -2px rgba(15, 23, 42, 0.25);
         }
-        body.dark-mode i.fa-solid,
-        body.dark-mode i.fa-regular,
-        body.dark-mode i.fa-brands {
-            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55))
-                    drop-shadow(0 0 1px rgba(255, 255, 255, 0.15));
+        body.dark-mode main .bg-white.rounded-2xl {
+            box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
-        body.dark-mode header h1 i.fa-book {
-            background: linear-gradient(135deg, #a5b4fc 0%, #818cf8 55%, #4f46e5 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 3px 6px rgba(99, 102, 241, 0.45));
+        body.dark-mode #allNotesContainer > div:hover {
+            box-shadow: 0 20px 36px -14px rgba(0, 0, 0, 0.7),
+                        0 0 0 1px rgba(99, 102, 241, 0.35),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
         body.dark-mode #btnThemeToggle,
         body.dark-mode #btnModeMobile,
@@ -351,11 +362,11 @@
                         <i class="fa-solid fa-bars text-xl"></i>
                     </button>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
                             <i class="fa-solid fa-book text-indigo-600"></i>
                             <span>BUKU PELAJARAN</span>
                         </h1>
-                        <p id="pageSubtitle" class="text-xs sm:text-sm text-slate-500">Jadwal Mata Pelajaran Mingguan</p>
+                        <p id="pageSubtitle" class="text-[11px] sm:text-xs text-slate-500">Jadwal Mata Pelajaran Mingguan</p>
                     </div>
                 </div>
                 <!-- Switcher Mode Tampilan (HP / Komputer) & Mode Gelap/Terang -->

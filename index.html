@@ -924,18 +924,16 @@
             { bg: 'bg-amber-50 hover:bg-amber-100', border: 'border-amber-200', text: 'text-amber-900', badge: 'text-amber-600 border-amber-100' },
             { bg: 'bg-rose-50 hover:bg-rose-100', border: 'border-rose-200', text: 'text-rose-900', badge: 'text-rose-600 border-rose-100' },
             { bg: 'bg-sky-50 hover:bg-sky-100', border: 'border-sky-200', text: 'text-sky-900', badge: 'text-sky-600 border-sky-100' },
-            // Buat kode OTP 6 digit acak (disimpan di sistem, TIDAK dikirim otomatis ke pemohon)
-            generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-            document.getElementById('otpInputContainer').classList.remove('hidden');
-            document.getElementById('regOtpInput').focus();
+            { bg: 'bg-violet-50 hover:bg-violet-100', border: 'border-violet-200', text: 'text-violet-900', badge: 'text-violet-600 border-violet-100' },
+            { bg: 'bg-teal-50 hover:bg-teal-100', border: 'border-teal-200', text: 'text-teal-900', badge: 'text-teal-600 border-teal-100' }
+        ];
 
-            // Buka WhatsApp ke nomor admin hanya berisi permohonan persetujuan (tanpa membocorkan kode OTP)
-            const message = `Halo Admin BUKU PELAJARAN,%0A%0ASaya mengajukan permohonan pendaftaran akun baru dan menunggu persetujuan (approve) kode OTP:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A%0AMohon Admin meninjau dan mengirimkan kode OTP secara manual jika disetujui. Terima kasih.`;
-            const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`;
-            window.open(waUrl, '_blank');
-
-            showToast("Permohonan terkirim ke WA Admin. Tunggu persetujuan & kode OTP dari Admin.");
-        }
+        function getSubjectColor(subject) {
+            let hash = 0;
+            const str = String(subject || '').toLowerCase();
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
             const index = Math.abs(hash) % SUBJECT_COLORS.length;
             return SUBJECT_COLORS[index];
         }
@@ -1689,17 +1687,17 @@
                 return;
             }
 
-            // Buat kode OTP 6 digit acak
+            // Buat kode OTP 6 digit acak (disimpan di sistem, TIDAK dikirim otomatis ke pemohon)
             generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
             document.getElementById('otpInputContainer').classList.remove('hidden');
             document.getElementById('regOtpInput').focus();
 
-            // Buka WhatsApp ke nomor admin dengan pesan permintaan OTP
-            const message = `Halo Admin BUKU PELAJARAN,%0A%0ASaya ingin meminta kode OTP untuk pendaftaran akun baru:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A- Kode OTP: *${generatedOtpCode}*%0A%0AMohon kirimkan/konfirmasi kode OTP tersebut. Terima kasih.`;
+            // Buka WhatsApp ke nomor admin hanya berisi permohonan persetujuan (tanpa membocorkan kode OTP)
+            const message = `Halo Admin BUKU PELAJARAN,%0A%0ASaya mengajukan permohonan pendaftaran akun baru dan menunggu persetujuan (approve) kode OTP:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A%0AMohon Admin meninjau dan mengirimkan kode OTP secara manual jika disetujui. Terima kasih.`;
             const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`;
             window.open(waUrl, '_blank');
 
-            showToast("Permintaan OTP dibuka di WhatsApp Admin");
+            showToast("Permohonan terkirim ke WA Admin. Tunggu persetujuan & kode OTP dari Admin.");
         }
 
         function handleRegister(e) {
@@ -1720,10 +1718,6 @@
             }
             if (inputOtp !== generatedOtpCode) {
                 showToast("Kode OTP belum sesuai! Pastikan Anda sudah mendapat persetujuan & kode OTP dari Admin.");
-                return;
-            }
-            if (inputOtp !== generatedOtpCode) {
-                showToast("Kode OTP salah! Pastikan sesuai dengan yang diberikan Admin");
                 return;
             }
 

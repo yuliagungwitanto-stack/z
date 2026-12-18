@@ -1537,9 +1537,7 @@
                     notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200';
                     notice.textContent = res.message || 'Menunggu persetujuan Admin (IYA / TIDAK).';
                     notice.classList.remove('hidden');
-                    const message = `Halo Admin BUKU PELAJARAN,%0A%0APermohonan akun baru:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Semester: ${encodeURIComponent(semester)}%0A- Username: ${encodeURIComponent(username)}%0A- No WA: ${encodeURIComponent(waNumber)}%0A%0ASilakan buka menu *Pengaturan > Persetujuan OTP* untuk menjawab *IYA* atau *TIDAK*.`;
-                    window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`, '_blank');
-                    showToast("Permohonan terkirim ke Admin.");
+                    showToast(res.waSent ? "Sistem telah mengirim WA ke Admin." : "Permohonan tersimpan, menunggu persetujuan Admin.");
                 } else {
                     showToast(res ? res.message : "Gagal mengajukan OTP");
                 }
@@ -1633,11 +1631,9 @@
             callGasApi('decideOtpRequest', { username, decision }).then(res => {
                 if (res && res.success) {
                     if (decision === 'APPROVED' && res.request) {
-                        let wa = String(res.request.waNumber || '').replace(/[^0-9]/g, '');
-                        if (wa.startsWith('0')) wa = '62' + wa.slice(1);
-                        const msg = `Halo ${encodeURIComponent(res.request.name)},%0A%0APermohonan akun *BUKU PELAJARAN* Anda telah *DISETUJUI* oleh Admin.%0A%0AKode OTP Anda: *${res.request.otpCode}*%0A%0ASilakan masukkan kode OTP tersebut di halaman pendaftaran.`;
-                        window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
-                        showToast(`Disetujui! Membuka WA untuk mengirim OTP ke ${res.request.name}`);
+                        showToast(res.waSent
+                            ? `Disetujui! Sistem telah mengirim OTP ke WA ${res.request.name}`
+                            : `Disetujui! (Aktifkan FONNTE_TOKEN agar WA otomatis terkirim)`);
                     } else {
                         showToast(`Permohonan ${username} telah ditolak (TIDAK)`);
                     }

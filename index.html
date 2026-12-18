@@ -399,7 +399,6 @@
                         <i class="fa-solid fa-lock text-amber-600 text-lg mt-0.5"></i>
                         <div>
                             <h3 class="text-sm font-bold text-amber-900">Anda Belum Login</h3>
-                            <p class="text-xs text-amber-700 mt-0.5">Semua data dikosongkan secara default. Silakan login atau daftar akun untuk membuat dan mengelola jadwal serta catatan milik Anda sendiri.</p>
                         </div>
                     </div>
                     <button onclick="openAuthModal('login')" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
@@ -870,7 +869,6 @@
                 <!-- Permintaan Kode OTP via WhatsApp Admin -->
                 <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2.5">
                     <p class="text-xs font-bold text-emerald-900">Verifikasi Persetujuan Admin</p>
-                    <p class="text-[11px] text-emerald-700 leading-relaxed">Sistem akan meminta persetujuan <strong>IYA / TIDAK</strong> ke Admin. Jika disetujui (<strong>IYA</strong>), kode OTP dikirim ke WA Anda. Jika ditolak (<strong>TIDAK</strong>), Anda tidak dapat mendaftar.</p>
                     <div class="flex gap-2">
                         <button type="button" onclick="requestOtpViaWhatsApp()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition">
                             <i class="fa-brands fa-whatsapp text-sm"></i>
@@ -1546,8 +1544,10 @@
                     submitBtn.disabled = false;
                 } else if (res && res.success) {
                     notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200';
-                    notice.textContent = res.message || 'Menunggu persetujuan Admin (IYA / TIDAK).';
+                    notice.textContent = 'Menunggu persetujuan Admin (IYA / TIDAK).';
                     notice.classList.remove('hidden');
+                    document.getElementById('otpInputContainer').classList.remove('hidden');
+                    submitBtn.disabled = false;
                     showToast(res.waSent ? "Sistem telah mengirim WA ke Admin." : "Permohonan tersimpan, menunggu persetujuan Admin.");
                 } else {
                     showToast(res ? res.message : "Gagal mengajukan OTP");

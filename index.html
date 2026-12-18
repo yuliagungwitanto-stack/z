@@ -831,6 +831,14 @@
                     <input type="text" id="regClass" required placeholder="Contoh: XI IPA 1" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Semester</label>
+                    <select id="regSemester" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Pilih Semester --</option>
+                        <option value="Gasal">Gasal</option>
+                        <option value="Genap">Genap</option>
+                    </select>
+                </div>
+                <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
                     <input type="text" id="regUsername" required placeholder="Buat username unik (tanpa spasi)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
@@ -1497,11 +1505,12 @@
         function requestOtpViaWhatsApp() {
             const name = document.getElementById('regName').value.trim();
             const kelas = document.getElementById('regClass').value.trim();
+            const semester = document.getElementById('regSemester').value;
             const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
             const waNumber = document.getElementById('regWaNumber').value.trim().replace(/[^0-9]/g, '');
 
-            if (!name || !kelas || !username || !waNumber) {
-                showToast("Lengkapi Nama, Kelas, Username, dan Nomor WhatsApp terlebih dahulu");
+            if (!name || !kelas || !semester || !username || !waNumber) {
+                showToast("Lengkapi Nama, Kelas, Semester, Username, dan Nomor WhatsApp terlebih dahulu");
                 return;
             }
 
@@ -1510,7 +1519,7 @@
 
             showToast("Mengirim permohonan ke server...");
             callGasApi('requestOtpApproval', {
-                data: { username, name, kelas, waNumber }
+                data: { username, name, kelas: `${kelas} - Semester ${semester}`, semester, waNumber }
             }).then(res => {
                 if (res && res.status === 'REJECTED') {
                     notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-200';
@@ -1528,7 +1537,7 @@
                     notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200';
                     notice.textContent = res.message || 'Menunggu persetujuan Admin (IYA / TIDAK).';
                     notice.classList.remove('hidden');
-                    const message = `Halo Admin BUKU PELAJARAN,%0A%0APermohonan akun baru:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A- No WA: ${encodeURIComponent(waNumber)}%0A%0ASilakan buka menu *Pengaturan > Persetujuan OTP* untuk menjawab *IYA* atau *TIDAK*.`;
+                    const message = `Halo Admin BUKU PELAJARAN,%0A%0APermohonan akun baru:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Semester: ${encodeURIComponent(semester)}%0A- Username: ${encodeURIComponent(username)}%0A- No WA: ${encodeURIComponent(waNumber)}%0A%0ASilakan buka menu *Pengaturan > Persetujuan OTP* untuk menjawab *IYA* atau *TIDAK*.`;
                     window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`, '_blank');
                     showToast("Permohonan terkirim ke Admin.");
                 } else {
@@ -1643,27 +1652,34 @@
             e.preventDefault();
             const name = document.getElementById('regName').value.trim();
             const kelas = document.getElementById('regClass').value.trim();
+            const semester = document.getElementById('regSemester').value;
             const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
             const password = document.getElementById('regPassword').value;
             const inputOtp = document.getElementById('regOtpInput').value.trim();
 
+            if (!semester) {
+                showToast("Pilih Semester (Gasal / Genap) terlebih dahulu");
+                return;
+            }
             if (!inputOtp) {
                 showToast("Ajukan OTP & tunggu persetujuan Admin terlebih dahulu");
                 return;
             }
 
+            const kelasLengkap = `${kelas} - Semester ${semester}`;
             const defaultPhoto = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(name.charAt(0).toUpperCase());
 
             showToast("Mendaftarkan akun & memvalidasi OTP...");
             callGasApi('registerAccount', {
-                data: { username, password, name, kelas, photo: defaultPhoto, otp: inputOtp }
+                data: { username, password, name, kelas: kelasLengkap, semester, photo: defaultPhoto, otp: inputOtp }
             }).then(res => {
                 if (res && res.success) {
                     const userObj = res.user;
                     accounts[username] = {
                         username, password,
                         name: userObj.name || name,
-                        kelas: userObj.kelas || kelas,
+                        kelas: userObj.kelas || kelasLengkap,
+                        semester: semester,
                         photo: userObj.photo || defaultPhoto,
                         role: userObj.role || 'user',
                         spreadsheetId: userObj.spreadsheetId || '',

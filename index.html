@@ -1935,22 +1935,29 @@
             DAYS.forEach(day => {
                 html += `<tr>`;
                 html += `<td class="sticky left-0 z-10 bg-slate-100 font-bold text-slate-700 px-2.5 py-2.5 border border-slate-300 text-left">${escapeHtml(day)}</td>`;
-                for (let p = 1; p <= 11; p++) {
+                let p = 1;
+                while (p <= 11) {
                     const key = `${day}-${p}`;
                     const subject = schedule[key] || '';
                     if (subject) {
+                        let span = 1;
+                        while (p + span <= 11 && (schedule[`${day}-${p + span}`] || '') === subject) {
+                            span++;
+                        }
                         const color = getSubjectColor(subject);
                         html += `
-                            <td onclick="handleCellClick('${escapeHtml(day)}', ${p})" class="p-1 border border-slate-300 text-center cursor-pointer align-middle transition ${color.bg}">
-                                <div class="text-[10px] font-bold leading-tight ${color.text} line-clamp-2" title="${escapeHtml(subject)}">${escapeHtml(subject)}</div>
+                            <td colspan="${span}" onclick="handleCellClick('${escapeHtml(day)}', ${p})" class="p-1.5 border border-slate-300 text-center cursor-pointer align-middle transition ${color.bg}">
+                                <div class="text-[11px] font-bold leading-tight ${color.text} line-clamp-2" title="${escapeHtml(subject)}">${escapeHtml(subject)}</div>
                             </td>
                         `;
+                        p += span;
                     } else {
                         html += `
                             <td onclick="handleCellClick('${escapeHtml(day)}', ${p})" class="p-1 border border-slate-300 text-center cursor-pointer hover:bg-indigo-50/60 transition text-slate-300">
                                 <span class="text-[10px]">+</span>
                             </td>
                         `;
+                        p++;
                     }
                 }
                 html += `</tr>`;

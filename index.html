@@ -861,12 +861,12 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-xs font-bold text-emerald-900">Verifikasi Kode OTP Admin</p>
-                            <p class="text-[11px] text-emerald-700 mt-0.5">Klik tombol di bawah untuk meminta kode OTP via WhatsApp Admin.</p>
+                            <p class="text-[11px] text-emerald-700 mt-0.5">Ajukan persetujuan ke Admin via WhatsApp. Admin akan mengirimkan kode OTP secara manual setelah menyetujui pendaftaran Anda.</p>
                         </div>
                     </div>
                     <button type="button" onclick="requestOtpViaWhatsApp()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition">
                         <i class="fa-brands fa-whatsapp text-sm"></i>
-                        <span>Minta Kode OTP via WA Admin</span>
+                        <span>Ajukan Persetujuan OTP ke WA Admin</span>
                     </button>
                     <div id="otpInputContainer" class="hidden pt-1">
                         <label class="block text-xs font-semibold text-emerald-900 mb-1">Masukkan 6 Digit Kode OTP</label>
@@ -924,17 +924,18 @@
             { bg: 'bg-amber-50 hover:bg-amber-100', border: 'border-amber-200', text: 'text-amber-900', badge: 'text-amber-600 border-amber-100' },
             { bg: 'bg-rose-50 hover:bg-rose-100', border: 'border-rose-200', text: 'text-rose-900', badge: 'text-rose-600 border-rose-100' },
             { bg: 'bg-sky-50 hover:bg-sky-100', border: 'border-sky-200', text: 'text-sky-900', badge: 'text-sky-600 border-sky-100' },
-            { bg: 'bg-purple-50 hover:bg-purple-100', border: 'border-purple-200', text: 'text-purple-900', badge: 'text-purple-600 border-purple-100' },
-            { bg: 'bg-teal-50 hover:bg-teal-100', border: 'border-teal-200', text: 'text-teal-900', badge: 'text-teal-600 border-teal-100' },
-            { bg: 'bg-orange-50 hover:bg-orange-100', border: 'border-orange-200', text: 'text-orange-900', badge: 'text-orange-600 border-orange-100' }
-        ];
+            // Buat kode OTP 6 digit acak (disimpan di sistem, TIDAK dikirim otomatis ke pemohon)
+            generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('otpInputContainer').classList.remove('hidden');
+            document.getElementById('regOtpInput').focus();
 
-        function getSubjectColor(subject) {
-            let hash = 0;
-            const s = subject.toLowerCase().trim();
-            for (let i = 0; i < s.length; i++) {
-                hash = s.charCodeAt(i) + ((hash << 5) - hash);
-            }
+            // Buka WhatsApp ke nomor admin hanya berisi permohonan persetujuan (tanpa membocorkan kode OTP)
+            const message = `Halo Admin BUKU PELAJARAN,%0A%0ASaya mengajukan permohonan pendaftaran akun baru dan menunggu persetujuan (approve) kode OTP:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A%0AMohon Admin meninjau dan mengirimkan kode OTP secara manual jika disetujui. Terima kasih.`;
+            const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`;
+            window.open(waUrl, '_blank');
+
+            showToast("Permohonan terkirim ke WA Admin. Tunggu persetujuan & kode OTP dari Admin.");
+        }
             const index = Math.abs(hash) % SUBJECT_COLORS.length;
             return SUBJECT_COLORS[index];
         }
@@ -1714,7 +1715,11 @@
                 return;
             }
             if (!generatedOtpCode) {
-                showToast("Silakan klik tombol 'Minta Kode OTP via WA Admin' terlebih dahulu");
+                showToast("Silakan klik tombol 'Ajukan Persetujuan OTP ke WA Admin' terlebih dahulu");
+                return;
+            }
+            if (inputOtp !== generatedOtpCode) {
+                showToast("Kode OTP belum sesuai! Pastikan Anda sudah mendapat persetujuan & kode OTP dari Admin.");
                 return;
             }
             if (inputOtp !== generatedOtpCode) {

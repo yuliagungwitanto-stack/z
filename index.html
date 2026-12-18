@@ -6,15 +6,17 @@
     <title>BUKU PELAJARAN</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
         /* Custom scrollbar for table */
         .custom-scroll::-webkit-scrollbar {
@@ -1687,17 +1689,17 @@
                 return;
             }
 
-            // Buat kode OTP 6 digit acak (disimpan di sistem, TIDAK dikirim otomatis ke pemohon)
+            // Buat kode OTP 6 digit acak secara otomatis dari aplikasi
             generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
             document.getElementById('otpInputContainer').classList.remove('hidden');
             document.getElementById('regOtpInput').focus();
 
-            // Buka WhatsApp ke nomor admin hanya berisi permohonan persetujuan (tanpa membocorkan kode OTP)
-            const message = `Halo Admin BUKU PELAJARAN,%0A%0ASaya mengajukan permohonan pendaftaran akun baru dan menunggu persetujuan (approve) kode OTP:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A%0AMohon Admin meninjau dan mengirimkan kode OTP secara manual jika disetujui. Terima kasih.`;
+            // Kirim permohonan persetujuan (Approve: YA / TIDAK) beserta kode OTP otomatis ke WA Admin
+            const message = `Halo Admin BUKU PELAJARAN,%0A%0APermohonan pendaftaran akun baru:%0A- Nama: ${encodeURIComponent(name)}%0A- Kelas: ${encodeURIComponent(kelas)}%0A- Username: ${encodeURIComponent(username)}%0A%0AKode OTP (otomatis dari aplikasi untuk Admin): *${generatedOtpCode}*%0A%0AApakah Admin menyetujui pendaftaran ini?%0ABalas *YA* untuk menyetujui dan kirimkan kode OTP di atas ke pemohon, atau balas *TIDAK* untuk menolak.`;
             const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${message}`;
             window.open(waUrl, '_blank');
 
-            showToast("Permohonan terkirim ke WA Admin. Tunggu persetujuan & kode OTP dari Admin.");
+            showToast("Permohonan & kode OTP terkirim ke WA Admin. Menunggu approve (Ya/Tidak) dari Admin.");
         }
 
         function handleRegister(e) {

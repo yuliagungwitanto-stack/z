@@ -1702,6 +1702,7 @@
                         kelas: userObj.kelas || kelas,
                         photo: userObj.photo || defaultPhoto,
                         role: userObj.role || 'user',
+                        spreadsheetId: userObj.spreadsheetId || '',
                         updatedAt: userObj.updatedAt || Date.now()
                     };
                     localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));

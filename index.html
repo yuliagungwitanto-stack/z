@@ -327,10 +327,6 @@
                             </span>
                             <span id="pendingOtpBadge" class="hidden text-[10px] font-bold bg-rose-500 text-white px-1.5 py-0.5 rounded-full">0</span>
                         </button>
-                        <button onclick="confirmClearAllUsers()" id="nav-clear-users-admin" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
-                            <i class="fa-solid fa-users-slash w-4 text-center"></i>
-                            <span>Hapus Semua Data User</span>
-                        </button>
                         <button onclick="requestLogoutConfirm()" id="sub-logout-btn" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
                             <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
                             <span>Keluar (Logout)</span>
@@ -1255,9 +1251,6 @@
             const otpAdminBtn = document.getElementById('nav-otp-admin');
             if (otpAdminBtn) otpAdminBtn.classList.toggle('hidden', !isAdmin);
 
-            const clearUsersBtn = document.getElementById('nav-clear-users-admin');
-            if (clearUsersBtn) clearUsersBtn.classList.toggle('hidden', !isAdmin);
-
             const mapelChevron = document.getElementById('mapelSubChevron');
             if (mapelChevron) mapelChevron.classList.toggle('hidden', !isAdmin);
             const jadwalChevron = document.getElementById('jadwalSubChevron');
@@ -1396,58 +1389,6 @@
             renderScheduleTable();
             renderAllNotes();
             showToast("Kembali ke akun Admin");
-        }
-
-        // Hapus semua data user (Admin tetap dipertahankan)
-        function confirmClearAllUsers() {
-            if (!requireLogin() || profile.role !== 'admin') return;
-            const modal = document.createElement('div');
-            modal.id = 'clearUsersConfirmModal';
-            modal.className = 'fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4';
-            modal.innerHTML = `
-                <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
-                    <div class="p-6 text-center space-y-3">
-                        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-                            <i class="fa-solid fa-users-slash text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-800">Hapus Semua Data User?</h3>
-                        <p class="text-sm text-slate-500">Semua akun user biasa akan dihapus. <strong>Data akun Admin tetap aman.</strong></p>
-                        <div class="pt-3 flex items-center justify-center gap-3">
-                            <button type="button" onclick="document.getElementById('clearUsersConfirmModal').remove()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Tidak</button>
-                            <button type="button" onclick="executeClearAllUsers()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">Iya, Hapus</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(modal);
-        }
-
-        function executeClearAllUsers() {
-            const modal = document.getElementById('clearUsersConfirmModal');
-            if (modal) modal.remove();
-
-            showToast("Menghapus semua data user...");
-            // Bersihkan cache lokal non-admin
-            Object.keys(accounts).forEach(uname => {
-                if ((accounts[uname].role || 'user') !== 'admin') {
-                    localStorage.removeItem(`bp_u_${uname}_schedule`);
-                    localStorage.removeItem(`bp_u_${uname}_subjects`);
-                    localStorage.removeItem(`bp_u_${uname}_notes`);
-                    delete accounts[uname];
-                }
-            });
-            localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-
-            if (managedUser) exitAdminManageMode();
-
-            callGasApi('clearAllUsers').then(res => {
-                if (res && res.success) {
-                    showToast(res.message || "Semua data user berhasil dihapus. Admin tetap aman.");
-                    loadAllUsersForAdmin();
-                } else {
-                    showToast(res ? res.message : "Gagal menghapus data user");
-                }
-            }).catch(() => showToast("Gagal terhubung ke Spreadsheet"));
         }
 
         // ================= AUTH & PERSETUJUAN OTP ADMIN =================

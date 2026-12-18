@@ -612,9 +612,9 @@
     </div>
 
     <!-- 3. Modal Masukkan / Edit Catatan -->
-    <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+    <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
                 <div>
                     <h3 id="noteModalTitle" class="font-bold text-slate-800 text-lg">Masukkan Catatan Baru</h3>
                     <p id="noteModalSubtitle" class="text-xs text-slate-500">Matematika</p>
@@ -623,7 +623,7 @@
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <form id="noteForm" onsubmit="saveNote(event)" class="p-6 space-y-4">
+            <form id="noteForm" onsubmit="saveNote(event)" class="p-6 space-y-4 overflow-y-auto flex-1 custom-scroll">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal</label>
                     <input type="date" id="noteDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">

@@ -268,10 +268,6 @@
                         <i class="fa-solid fa-right-to-bracket"></i>
                         <span>Login / Daftar</span>
                     </button>
-                    <button id="btnSidebarLogout" onclick="requestLogoutConfirm()" class="hidden w-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Keluar (Logout)</span>
-                    </button>
                 </div>
             </div>
 
@@ -1261,7 +1257,6 @@
             const isAdmin = isLoggedIn && profile.role === 'admin';
             document.getElementById('guestBanner').classList.toggle('hidden', isLoggedIn);
             document.getElementById('btnSidebarLogin').classList.toggle('hidden', isLoggedIn);
-            document.getElementById('btnSidebarLogout').classList.toggle('hidden', !isLoggedIn);
             document.getElementById('btnEditProfileIcon').classList.toggle('hidden', !isLoggedIn);
             document.getElementById('sub-logout-btn').classList.toggle('hidden', !isLoggedIn);
 

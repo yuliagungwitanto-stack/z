@@ -176,6 +176,8 @@
         button.text-white i.fa-solid,
         button.text-white i.fa-regular,
         button.text-white i.fa-brands {
+            filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+        }
         /* ================= SENTUHAN ARTISTIK 3D PADA KARTU & PANEL ================= */
         aside {
             box-shadow: 4px 0 24px -10px rgba(15, 23, 42, 0.08);
@@ -282,37 +284,49 @@
                     <i class="fa-solid fa-layer-group w-5 text-center"></i>
                     <span>Mata Pelajaran</span>
                 </button>
-                <div>
-                    <button onclick="toggleNotesNavMenu()" id="nav-catatan" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                <!-- Menu User Khusus Admin (Berisi daftar user + sub-menu Catatan, Mata Pelajaran, Input Jadwal) -->
+                <div id="adminUsersNavWrapper" class="hidden">
+                    <button onclick="toggleAdminUsersMainMenu()" id="nav-admin-users" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
                         <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-book-open w-5 text-center"></i>
-                            <span>Catatan</span>
+                            <i class="fa-solid fa-users w-5 text-center"></i>
+                            <span>User</span>
                         </span>
-                        <i id="catatanNavChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
+                        <i id="adminUsersChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
                     </button>
-                    <div id="manageNotesUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1"></div>
+                    <div id="adminUsersSubmenu" class="hidden pl-3 pr-1 py-1 space-y-1"></div>
                 </div>
-                <div>
-                    <button onclick="toggleManageSubjectsSubmenu()" id="nav-mapel-sub" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-layer-group w-5 text-center"></i>
-                            <span>Mata Pelajaran</span>
-                        </span>
-                        <i id="mapelSubChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
-                    </button>
-                    <div id="manageUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1"></div>
+                <div id="userDirectMenusWrapper">
+                    <div>
+                        <button onclick="toggleNotesNavMenu()" id="nav-catatan" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-book-open w-5 text-center"></i>
+                                <span>Catatan</span>
+                            </span>
+                            <i id="catatanNavChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
+                        </button>
+                        <div id="manageNotesUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1"></div>
+                    </div>
+                    <div>
+                        <button onclick="toggleManageSubjectsSubmenu()" id="nav-mapel-sub" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                                <span>Mata Pelajaran</span>
+                            </span>
+                            <i id="mapelSubChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
+                        </button>
+                        <div id="manageUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1"></div>
+                    </div>
+                    <div>
+                        <button onclick="toggleManageScheduleSubmenu()" id="nav-jadwal-sub" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-calendar-plus w-5 text-center"></i>
+                                <span>Input Jadwal</span>
+                            </span>
+                            <i id="jadwalSubChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
+                        </button>
+                        <div id="manageScheduleUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1"></div>
+                    </div>
                 </div>
-                <div>
-                    <button onclick="toggleManageScheduleSubmenu()" id="nav-jadwal-sub" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
-                        <span class="flex items-center gap-3">
-                            <i class="fa-solid fa-calendar-plus w-5 text-center"></i>
-                            <span>Input Jadwal</span>
-                        </span>
-                        <i id="jadwalSubChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200 hidden"></i>
-                    </button>
-                    <div id="manageScheduleUsersSubmenu" class="hidden pl-8 pr-1 py-1 space-y-1"></div>
-                </div>
-
                 <!-- Menu Pengaturan (Dropdown Sub-menu) -->
                 <div class="pt-1">
                     <button onclick="toggleSettingsMenu()" id="nav-pengaturan" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
@@ -1282,6 +1296,12 @@
             const otpAdminBtn = document.getElementById('nav-otp-admin');
             if (otpAdminBtn) otpAdminBtn.classList.toggle('hidden', !isAdmin);
 
+            // Khusus Admin: tampilkan menu utama "User" dan sembunyikan menu terpisah Catatan / Mapel / Input Jadwal
+            const adminUsersWrapper = document.getElementById('adminUsersNavWrapper');
+            if (adminUsersWrapper) adminUsersWrapper.classList.toggle('hidden', !isAdmin);
+            const userDirectMenus = document.getElementById('userDirectMenusWrapper');
+            if (userDirectMenus) userDirectMenus.classList.toggle('hidden', isAdmin);
+
             const mapelChevron = document.getElementById('mapelSubChevron');
             if (mapelChevron) mapelChevron.classList.toggle('hidden', !isAdmin);
             const jadwalChevron = document.getElementById('jadwalSubChevron');
@@ -1293,6 +1313,23 @@
                 loadAllUsersForAdmin();
                 loadAdminOtpRequests(true);
             }
+        }
+
+        function toggleAdminUsersMainMenu() {
+            if (!requireLogin() || profile.role !== 'admin') return;
+            const sub = document.getElementById('adminUsersSubmenu');
+            const chevron = document.getElementById('adminUsersChevron');
+            if (sub) sub.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
+            if (sub && !sub.classList.contains('hidden')) loadAllUsersForAdmin();
+        }
+
+        function toggleAdminSingleUserMenu(username) {
+            const safeId = String(username || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const sub = document.getElementById(`admin-user-sub-${safeId}`);
+            const chevron = document.getElementById(`admin-user-chev-${safeId}`);
+            if (sub) sub.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
         }
 
         function toggleNotesNavMenu() {
@@ -1359,1040 +1396,45 @@
         }
 
         function renderAdminUsersSubmenu() {
-            const renderList = (containerId, section) => {
-                const container = document.getElementById(containerId);
-                if (!container) return;
-                if (allUsersList.length === 0) {
-                    container.innerHTML = `<p class="text-[11px] text-slate-400 px-2 py-1">Belum ada user terdaftar</p>`;
-                    return;
-                }
-                container.innerHTML = allUsersList.map(u => {
-                    const isActive = managedUser && managedUser.username === u.username;
-                    return `
-                        <div class="flex items-center gap-1">
-                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', '${section}')" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
-                                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-user text-[10px]"></i><span class="truncate">${escapeHtml(u.name)}</span></span>
-                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 shrink-0">User</span>
+            const container = document.getElementById('adminUsersSubmenu');
+            if (!container) return;
+
+            if (allUsersList.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-slate-400 px-3 py-1.5">Belum ada user terdaftar</p>`;
+                return;
+            }
+
+            container.innerHTML = allUsersList.map(u => {
+                const isActive = managedUser && managedUser.username === u.username;
+                const safeId = String(u.username || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+                return `
+                    <div class="rounded-xl border border-slate-100 bg-slate-50/70 overflow-hidden">
+                        <div class="flex items-center gap-1 pr-1">
+                            <button onclick="toggleAdminSingleUserMenu('${escapeHtml(u.username)}')" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-2 text-[11px] font-semibold transition ${isActive ? 'text-indigo-700' : 'text-slate-700 hover:text-indigo-600'}">
+                                <span class="flex items-center gap-1.5 truncate">
+                                    <i class="fa-solid fa-user text-[10px]"></i>
+                                    <span class="truncate">${escapeHtml(u.name)}</span>
+                                </span>
+                                <i id="admin-user-chev-${safeId}" class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200 shrink-0 ${isActive ? 'rotate-180' : ''}"></i>
                             </button>
                             <button onclick="requestDeleteUser('${escapeHtml(u.username)}', '${escapeHtml(u.name)}')" title="Hapus user & Spreadsheet di Drive" class="shrink-0 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition">
                                 <i class="fa-solid fa-trash-can text-[11px]"></i>
                             </button>
                         </div>
-                    `;
-                }).join('');
-            };
-            renderList('manageUsersSubmenu', 'mapel');
-            renderList('manageScheduleUsersSubmenu', 'jadwal');
-            renderList('manageNotesUsersSubmenu', 'catatan');
-        }
-
-        function requestDeleteUser(username, name) {
-            if (!requireLogin() || profile.role !== 'admin') return;
-            pendingDeleteUser = { username, name };
-            const nameEl = document.getElementById('deleteUserTargetName');
-            if (nameEl) nameEl.textContent = name;
-            openModal('deleteUserConfirmModal');
-        }
-
-        function confirmDeleteUser() {
-            if (!pendingDeleteUser || !requireLogin() || profile.role !== 'admin') return;
-            const { username, name } = pendingDeleteUser;
-            const btn = document.getElementById('btnConfirmDeleteUser');
-            if (btn) btn.disabled = true;
-
-            showToast(`Menghapus data ${name}...`);
-            callGasApi('deleteUser', { username })
-                .then(res => {
-                    if (res && res.success) {
-                        delete accounts[username];
-                        localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-                        localStorage.removeItem(`bp_u_${username}_schedule`);
-                        localStorage.removeItem(`bp_u_${username}_subjects`);
-                        localStorage.removeItem(`bp_u_${username}_notes`);
-
-                        allUsersList = allUsersList.filter(u => u.username !== username);
-                        if (managedUser && managedUser.username === username) {
-                            exitAdminManageMode();
-                        }
-                        renderAdminUsersSubmenu();
-                        closeModal('deleteUserConfirmModal');
-                        showToast(res.message || `User ${name} berhasil dihapus`);
-                    } else {
-                        showToast(res ? res.message : 'Gagal menghapus user');
-                    }
-                })
-                .catch(() => showToast('Gagal terhubung ke server untuk menghapus user'))
-                .finally(() => {
-                    if (btn) btn.disabled = false;
-                    pendingDeleteUser = null;
-                });
-        }
-
-        function selectUserToManage(username, targetSection = 'mapel') {
-            if (!requireLogin() || profile.role !== 'admin') return;
-            const target = allUsersList.find(u => u.username === username);
-            if (!target) return;
-
-            managedUser = target;
-            document.getElementById('adminManagedUserName').textContent = `${target.name} (${target.kelas || target.role})`;
-            document.getElementById('adminManageBanner').classList.remove('hidden');
-
-            callGasApi('getUserData', { userName: target.name }).then(res => {
-                const uData = (res && res.success) ? res.data : {};
-                schedule = uData.schedule || {};
-                subjects = uData.subjects || [];
-                notes = uData.notes || [];
-                renderAdminUsersSubmenu();
-                renderSubjectsSheet();
-                renderScheduleTable();
-                renderAllNotes();
-                if (targetSection === 'jadwal') {
-                    switchPage('beranda');
-                    openScheduleModal();
-                } else if (targetSection === 'catatan') {
-                    switchPage('catatan');
-                } else {
-                    switchPage('mapel');
-                }
-                showToast(`Mengelola data milik ${target.name}`);
-            }).catch(() => showToast("Gagal memuat data user"));
-        }
-
-        function exitAdminManageMode() {
-            managedUser = null;
-            document.getElementById('adminManageBanner').classList.add('hidden');
-            loadUserData();
-            renderAdminUsersSubmenu();
-            renderSubjectsSheet();
-            renderScheduleTable();
-            renderAllNotes();
-            showToast("Kembali ke akun Admin");
-        }
-
-        // ================= AUTH & PERSETUJUAN OTP ADMIN =================
-        function togglePasswordVisibility(inputId, btn) {
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            const icon = btn.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                if (icon) icon.className = 'fa-solid fa-eye-slash text-sm';
-            } else {
-                input.type = 'password';
-                if (icon) icon.className = 'fa-solid fa-eye text-sm';
-            }
-        }
-
-        function openAuthModal(tab = 'login') {
-            switchAuthTab(tab);
-            openModal('authModal');
-        }
-
-        function switchAuthTab(tab) {
-            const loginForm = document.getElementById('loginForm');
-            const registerForm = document.getElementById('registerForm');
-            const tabLoginBtn = document.getElementById('tabLoginBtn');
-            const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-            const title = document.getElementById('authModalTitle');
-
-            const activeCls = 'flex-1 py-2.5 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white transition';
-            const inactiveCls = 'flex-1 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
-
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                registerForm.classList.add('hidden');
-                tabLoginBtn.className = activeCls;
-                tabRegisterBtn.className = inactiveCls;
-                title.textContent = 'Login Akun';
-            } else {
-                loginForm.classList.add('hidden');
-                registerForm.classList.remove('hidden');
-                tabLoginBtn.className = inactiveCls;
-                tabRegisterBtn.className = activeCls;
-                title.textContent = 'Daftar Akun Baru';
-            }
-        }
-
-        function handleLogin(e) {
-            e.preventDefault();
-            const username = document.getElementById('loginUsername').value.trim().toLowerCase().replace(/\s+/g, '');
-            const password = document.getElementById('loginPassword').value;
-
-            const finishLogin = (user, uData) => {
-                accounts[user.username] = {
-                    username: user.username,
-                    password,
-                    name: user.name,
-                    kelas: user.kelas,
-                    photo: normalizeDrivePhotoUrl(user.photo) || ('https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent((user.name || 'U').charAt(0).toUpperCase())),
-                    role: user.role || 'user',
-                    updatedAt: user.updatedAt || Date.now()
-                };
-                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-                currentUser = user.username;
-                localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
-
-                localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify((uData && uData.schedule) || {}));
-                localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify((uData && uData.subjects) || []));
-                localStorage.setItem(getUserStorageKey('notes'), JSON.stringify((uData && uData.notes) || []));
-
-                loadUserData();
-                updateAuthUI();
-                renderProfile();
-                renderScheduleTable();
-                renderSubjectsSheet();
-                renderAllNotes();
-                document.getElementById('loginForm').reset();
-                closeModal('authModal');
-                showToast(`Selamat datang kembali, ${profile.name}`);
-            };
-
-            if (GAS_WEB_APP_URL) {
-                showToast("Memeriksa akun di Spreadsheet...");
-                callGasApi('loginAccount', { username, password })
-                    .then(res => {
-                        if (res && res.success) {
-                            finishLogin(res.user, res.data);
-                        } else {
-                            showToast(res ? res.message : "Username atau password salah");
-                        }
-                    })
-                    .catch(() => {
-                        if (accounts[username] && accounts[username].password === password) {
-                            showToast("Koneksi lambat, masuk menggunakan data lokal di HP");
-                            finishLogin(accounts[username], {
-                                schedule: JSON.parse(localStorage.getItem(`bp_u_${username}_schedule`) || '{}'),
-                                subjects: JSON.parse(localStorage.getItem(`bp_u_${username}_subjects`) || '[]'),
-                                notes: JSON.parse(localStorage.getItem(`bp_u_${username}_notes`) || '[]')
-                            });
-                        } else {
-                            showToast("Gagal terhubung ke server. Periksa sinyal HP Anda.");
-                        }
-                    });
-            }
-        }
-
-        function requestOtpViaWhatsApp() {
-            const name = document.getElementById('regName').value.trim();
-            const kelas = document.getElementById('regClass').value.trim();
-            const semester = document.getElementById('regSemester').value;
-            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
-            const waNumber = document.getElementById('regWaNumber').value.trim().replace(/[^0-9]/g, '');
-
-            if (!name || !kelas || !semester || !username || !waNumber) {
-                showToast("Lengkapi Nama, Kelas, Semester, Username, dan Nomor WhatsApp terlebih dahulu");
-                return;
-            }
-
-            const notice = document.getElementById('otpStatusNotice');
-            const submitBtn = document.getElementById('btnRegisterSubmit');
-
-            showToast("Mengirim permohonan ke server...");
-            callGasApi('requestOtpApproval', {
-                data: { username, name, kelas: `${kelas} - Semester ${semester}`, semester, waNumber }
-            }).then(res => {
-                if (res && res.status === 'REJECTED') {
-                    notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-200';
-                    notice.textContent = res.message || 'Permohonan DITOLAK oleh Admin.';
-                    notice.classList.remove('hidden');
-                    document.getElementById('otpInputContainer').classList.add('hidden');
-                    submitBtn.disabled = true;
-                } else if (res && res.status === 'APPROVED') {
-                    notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200';
-                    notice.textContent = 'DISETUJUI! Silakan masukkan kode OTP yang dikirim Admin ke WA Anda.';
-                    notice.classList.remove('hidden');
-                    document.getElementById('otpInputContainer').classList.remove('hidden');
-                    submitBtn.disabled = false;
-                } else if (res && res.success) {
-                    notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200';
-                    notice.textContent = 'Menunggu persetujuan Admin (IYA / TIDAK).';
-                    notice.classList.remove('hidden');
-                    document.getElementById('otpInputContainer').classList.remove('hidden');
-                    submitBtn.disabled = false;
-                    showToast(res.waSent ? "Sistem telah mengirim WA ke Admin." : "Permohonan tersimpan, menunggu persetujuan Admin.");
-                } else {
-                    showToast(res ? res.message : "Gagal mengajukan OTP");
-                }
-            }).catch(() => showToast("Gagal menghubungi server."));
-        }
-
-        function checkMyOtpStatus() {
-            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
-            if (!username) {
-                showToast("Masukkan Username terlebih dahulu");
-                return;
-            }
-            const notice = document.getElementById('otpStatusNotice');
-            const submitBtn = document.getElementById('btnRegisterSubmit');
-
-            callGasApi('checkOtpStatus', { username }).then(res => {
-                const status = res && res.status;
-                if (status === 'APPROVED') {
-                    notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200';
-                    notice.textContent = 'DISETUJUI Admin! Silakan masukkan 6 digit kode OTP yang masuk ke WA Anda.';
-                    notice.classList.remove('hidden');
-                    document.getElementById('otpInputContainer').classList.remove('hidden');
-                    submitBtn.disabled = false;
-                } else if (status === 'REJECTED') {
-                    notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-200';
-                    notice.textContent = 'DITOLAK oleh Admin. Anda tidak dapat mendaftar.';
-                    notice.classList.remove('hidden');
-                    document.getElementById('otpInputContainer').classList.add('hidden');
-                    submitBtn.disabled = true;
-                } else if (status === 'PENDING') {
-                    notice.className = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200';
-                    notice.textContent = 'Masih menunggu persetujuan Admin (IYA / TIDAK)...';
-                    notice.classList.remove('hidden');
-                } else {
-                    showToast("Belum ada permohonan OTP untuk username ini");
-                }
-            }).catch(() => showToast("Gagal mengecek status"));
-        }
-
-        function openAdminOtpModal() {
-            if (!requireLogin() || profile.role !== 'admin') return;
-            openModal('adminOtpModal');
-            loadAdminOtpRequests(false);
-        }
-
-        function loadAdminOtpRequests(silent = false) {
-            const listEl = document.getElementById('adminOtpList');
-            const badge = document.getElementById('pendingOtpBadge');
-            if (!silent && listEl) listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-6">Memuat daftar permohonan...</p>`;
-            callGasApi('getOtpRequests').then(res => {
-                if (!res || !res.success) return;
-                const reqs = res.requests || [];
-                const pendingCount = reqs.filter(r => r.status === 'PENDING').length;
-                if (badge) {
-                    badge.textContent = pendingCount;
-                    badge.classList.toggle('hidden', pendingCount === 0);
-                }
-                if (!listEl || silent) return;
-                if (reqs.length === 0) {
-                    listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">Belum ada permohonan akun baru.</p>`;
-                    return;
-                }
-                listEl.innerHTML = reqs.map(r => {
-                    let badgeCls = 'bg-amber-100 text-amber-800';
-                    if (r.status === 'APPROVED') badgeCls = 'bg-emerald-100 text-emerald-800';
-                    if (r.status === 'REJECTED') badgeCls = 'bg-rose-100 text-rose-800';
-                    if (r.status === 'USED') badgeCls = 'bg-slate-200 text-slate-600';
-                    return `
-                        <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="space-y-1 min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-bold text-slate-800 text-sm">${escapeHtml(r.name)}</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${escapeHtml(r.status)}</span>
-                                </div>
-                                <p class="text-xs text-slate-500">Username: <strong>${escapeHtml(r.username)}</strong> • Kelas: ${escapeHtml(r.kelas)}</p>
-                                <p class="text-xs text-slate-500">WA: <strong>${escapeHtml(r.waNumber)}</strong> • OTP: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-indigo-700">${escapeHtml(r.otpCode)}</code></p>
-                            </div>
-                            ${r.status === 'PENDING' ? `
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <button onclick="decideOtp('${escapeHtml(r.username)}', 'APPROVED')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1"><i class="fa-solid fa-check"></i> IYA</button>
-                                    <button onclick="decideOtp('${escapeHtml(r.username)}', 'REJECTED')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1"><i class="fa-solid fa-xmark"></i> TIDAK</button>
-                                </div>
-                            ` : ''}
+                        <div id="admin-user-sub-${safeId}" class="${isActive ? '' : 'hidden'} pl-4 pr-1.5 pb-1.5 space-y-1">
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', 'catatan')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-white hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-book-open w-3.5 text-center text-[10px]"></i>
+                                <span>Catatan</span>
+                            </button>
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', 'mapel')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-white hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-layer-group w-3.5 text-center text-[10px]"></i>
+                                <span>Mata Pelajaran</span>
+                            </button>
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', 'jadwal')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600 hover:bg-white hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-calendar-plus w-3.5 text-center text-[10px]"></i>
+                                <span>Input Jadwal</span>
+                            </button>
                         </div>
-                    `;
-                }).join('');
-            }).catch(console.error);
-        }
-
-        function decideOtp(username, decision) {
-            callGasApi('decideOtpRequest', { username, decision }).then(res => {
-                if (res && res.success) {
-                    if (decision === 'APPROVED' && res.request) {
-                        showToast(res.waSent
-                            ? `Disetujui! Sistem telah mengirim OTP ke WA ${res.request.name}`
-                            : `Disetujui! (Aktifkan FONNTE_TOKEN agar WA otomatis terkirim)`);
-                    } else {
-                        showToast(`Permohonan ${username} telah ditolak (TIDAK)`);
-                    }
-                    loadAdminOtpRequests(false);
-                } else {
-                    showToast(res ? res.message : "Gagal memproses keputusan");
-                }
-            }).catch(() => showToast("Gagal terhubung ke server"));
-        }
-
-        function handleRegister(e) {
-            e.preventDefault();
-            const name = document.getElementById('regName').value.trim();
-            const kelas = document.getElementById('regClass').value.trim();
-            const semester = document.getElementById('regSemester').value;
-            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
-            const password = document.getElementById('regPassword').value;
-            const inputOtp = document.getElementById('regOtpInput').value.trim();
-
-            if (!semester) {
-                showToast("Pilih Semester (Gasal / Genap) terlebih dahulu");
-                return;
-            }
-            if (!inputOtp) {
-                showToast("Ajukan OTP & tunggu persetujuan Admin terlebih dahulu");
-                return;
-            }
-
-            const kelasLengkap = `${kelas} - Semester ${semester}`;
-            const defaultPhoto = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(name.charAt(0).toUpperCase());
-
-            showToast("Mendaftarkan akun & memvalidasi OTP...");
-            callGasApi('registerAccount', {
-                data: { username, password, name, kelas: kelasLengkap, semester, photo: defaultPhoto, otp: inputOtp }
-            }).then(res => {
-                if (res && res.success) {
-                    const userObj = res.user;
-                    accounts[username] = {
-                        username, password,
-                        name: userObj.name || name,
-                        kelas: userObj.kelas || kelasLengkap,
-                        semester: semester,
-                        photo: userObj.photo || defaultPhoto,
-                        role: userObj.role || 'user',
-                        spreadsheetId: userObj.spreadsheetId || '',
-                        updatedAt: userObj.updatedAt || Date.now()
-                    };
-                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-                    document.getElementById('otpInputContainer').classList.add('hidden');
-                    document.getElementById('otpStatusNotice').classList.add('hidden');
-                    document.getElementById('regOtpInput').value = '';
-                    currentUser = username;
-                    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
-                    loadUserData();
-                    updateAuthUI();
-                    renderProfile();
-                    renderScheduleTable();
-                    renderSubjectsSheet();
-                    renderAllNotes();
-                    document.getElementById('registerForm').reset();
-                    closeModal('authModal');
-                    showToast(`Akun berhasil dibuat! Selamat datang, ${name}`);
-                } else {
-                    showToast(res ? res.message : "Gagal mendaftar");
-                }
-            }).catch(() => showToast("Gagal terhubung ke Spreadsheet."));
-        }
-
-        // ================= PENGATURAN PROFIL =================
-        function renderProfile() {
-            document.getElementById('sidebarName').textContent = profile.name;
-            document.getElementById('sidebarClass').textContent = profile.kelas;
-            document.getElementById('sidebarPhoto').src = profile.photo;
-
-            const roleBadge = document.getElementById('sidebarRoleBadge');
-            if (roleBadge) {
-                if (currentUser && profile.role) {
-                    roleBadge.classList.remove('hidden');
-                    if (profile.role === 'admin') {
-                        roleBadge.textContent = 'ADMIN';
-                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200';
-                    } else {
-                        roleBadge.textContent = 'USER';
-                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200';
-                    }
-                } else {
-                    roleBadge.classList.add('hidden');
-                }
-            }
-        }
-
-        function resetProfilePhotoPreview() {
-            tempProfilePhotoDataUrl = '';
-            document.getElementById('profPhotoFileInput').value = '';
-            document.getElementById('profPhotoInput').value = '';
-            const nameVal = document.getElementById('profNameInput').value.trim() || 'S';
-            document.getElementById('profPhotoPreview').src = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(nameVal.charAt(0).toUpperCase());
-        }
-
-        function handleProfilePhotoUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxSize = 200;
-                    let width = img.width, height = img.height;
-                    if (width > height && width > maxSize) {
-                        height = Math.round(height * (maxSize / width));
-                        width = maxSize;
-                    } else if (height > maxSize) {
-                        width = Math.round(width * (maxSize / height));
-                        height = maxSize;
-                    }
-                    canvas.width = width;
-                    canvas.height = height;
-                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                    tempProfilePhotoDataUrl = canvas.toDataURL('image/jpeg', 0.75);
-                    document.getElementById('profPhotoPreview').src = tempProfilePhotoDataUrl;
-                    document.getElementById('profPhotoInput').value = '';
-                };
-                img.src = evt.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function syncProfileUrlPreview() {
-            const url = document.getElementById('profPhotoInput').value.trim();
-            if (url) {
-                tempProfilePhotoDataUrl = null;
-                document.getElementById('profPhotoFileInput').value = '';
-                document.getElementById('profPhotoPreview').src = url;
-            }
-        }
-
-        function openProfileModal() {
-            if (!requireLogin()) return;
-            document.getElementById('profNameInput').value = profile.name;
-            document.getElementById('profClassInput').value = profile.kelas;
-            document.getElementById('profPhotoFileInput').value = '';
-            const isDataUrl = profile.photo.startsWith('data:');
-            document.getElementById('profPhotoInput').value = (profile.photo.includes('placehold.co') || isDataUrl) ? '' : profile.photo;
-            document.getElementById('profPhotoPreview').src = profile.photo;
-            tempProfilePhotoDataUrl = isDataUrl ? profile.photo : null;
-            openModal('profileModal');
-        }
-
-        function saveProfile(e) {
-            e.preventDefault();
-            if (!requireLogin()) return;
-            profile.name = document.getElementById('profNameInput').value.trim();
-            profile.kelas = document.getElementById('profClassInput').value.trim();
-            const photoUrl = document.getElementById('profPhotoInput').value.trim();
-            profile.photo = tempProfilePhotoDataUrl || photoUrl || ('https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(profile.name.charAt(0).toUpperCase()));
-            profile.updatedAt = Date.now();
-
-            if (accounts[currentUser]) {
-                accounts[currentUser].name = profile.name;
-                accounts[currentUser].kelas = profile.kelas;
-                accounts[currentUser].photo = profile.photo;
-                accounts[currentUser].updatedAt = profile.updatedAt;
-                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-            }
-            renderProfile();
-            closeModal('profileModal');
-
-            if (GAS_WEB_APP_URL) {
-                showToast("Menyimpan profil ke Spreadsheet...");
-                callGasApi('updateUserProfile', {
-                    username: currentUser,
-                    name: profile.name,
-                    kelas: profile.kelas,
-                    photo: profile.photo
-                }).then(res => {
-                    if (res && res.success) {
-                        if (res.photo) {
-                            profile.photo = normalizeDrivePhotoUrl(res.photo);
-                            if (accounts[currentUser]) {
-                                accounts[currentUser].photo = profile.photo;
-                                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
-                            }
-                            renderProfile();
-                        }
-                        showToast("Profil & foto berhasil disimpan di Spreadsheet");
-                    } else {
-                        showToast("Profil tersimpan lokal");
-                    }
-                }).catch(() => showToast("Profil tersimpan lokal"));
-            }
-        }
-
-        // ================= NAVIGASI & UTILITAS =================
-        function switchPage(page) {
-            document.getElementById('page-beranda').classList.toggle('hidden', page !== 'beranda');
-            document.getElementById('page-mapel').classList.toggle('hidden', page !== 'mapel');
-            document.getElementById('page-catatan').classList.toggle('hidden', page !== 'catatan');
-
-            const activeCls = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
-            const inactiveCls = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
-
-            document.getElementById('nav-beranda').className = page === 'beranda' ? activeCls : inactiveCls;
-            document.getElementById('nav-mapel').className = page === 'mapel' ? activeCls : inactiveCls;
-            document.getElementById('nav-catatan').className = page === 'catatan'
-                ? 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
-                : 'w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
-
-            const bActiveCls = 'flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-indigo-600 transition font-semibold';
-            const bInactiveCls = 'flex-1 flex flex-col items-center gap-1 py-1 rounded-xl text-slate-500 hover:text-indigo-600 transition font-medium';
-            const bnavBeranda = document.getElementById('bnav-beranda');
-            const bnavMapel = document.getElementById('bnav-mapel');
-            const bnavCatatan = document.getElementById('bnav-catatan');
-            if (bnavBeranda) bnavBeranda.className = page === 'beranda' ? bActiveCls : bInactiveCls;
-            if (bnavMapel) bnavMapel.className = page === 'mapel' ? bActiveCls : bInactiveCls;
-            if (bnavCatatan) bnavCatatan.className = page === 'catatan' ? bActiveCls : bInactiveCls;
-
-            document.getElementById('pageSubtitle').textContent = page === 'beranda'
-                ? 'Jadwal Mata Pelajaran Mingguan'
-                : (page === 'mapel' ? 'Sheet Daftar Mata Pelajaran' : 'Semua Arsip Catatan Pelajaran');
-
-            if (page === 'mapel') renderSubjectsSheet();
-            if (page === 'catatan') renderAllNotes();
-
-            const sidebarEl = document.getElementById('sidebar');
-            if ((window.innerWidth < 1024 || document.body.classList.contains('mobile-mode')) && sidebarEl && !sidebarEl.classList.contains('-translate-x-full')) {
-                toggleSidebar();
-            }
-        }
-
-        function toggleSettingsMenu() {
-            document.getElementById('settingsSubmenu').classList.toggle('hidden');
-            document.getElementById('settingsChevron').classList.toggle('rotate-180');
-        }
-
-        function openModal(id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
-
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('-translate-x-full');
-            document.getElementById('sidebarOverlay').classList.toggle('hidden');
-        }
-
-        let toastTimer;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
-        function normalizeDrivePhotoUrl(url) {
-            if (!url || typeof url !== 'string') return '';
-            const match = url.match(/drive\.google\.com\/uc\?export=view&id=([^&]+)/);
-            return (match && match[1]) ? 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w400' : url;
-        }
-
-        function escapeHtml(text) {
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return String(text).replace(/[&<>"']/g, m => map[m]);
-        }
-
-        function formatDate(dateStr) {
-            if (!dateStr) return '-';
-            return new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-        }
-
-        // ================= JADWAL PELAJARAN =================
-        function renderScheduleTable() {
-            const tbody = document.getElementById('scheduleTableBody');
-            if (!tbody) return;
-
-            let html = '';
-            DAYS.forEach(day => {
-                html += `<tr>`;
-                html += `<td class="sticky left-0 z-10 bg-slate-100 font-bold text-slate-700 px-2.5 py-2.5 border border-slate-300 text-left">${escapeHtml(day)}</td>`;
-                let p = 1;
-                while (p <= 11) {
-                    const key = `${day}-${p}`;
-                    const subject = schedule[key] || '';
-                    if (subject) {
-                        let span = 1;
-                        while (p + span <= 11 && (schedule[`${day}-${p + span}`] || '') === subject) {
-                            span++;
-                        }
-                        const color = getSubjectColor(subject);
-                        html += `
-                            <td colspan="${span}" onclick="handleCellClick('${escapeHtml(day)}', ${p})" class="p-1.5 border border-slate-300 text-center cursor-pointer align-middle transition ${color.bg}">
-                                <div class="text-[11px] font-bold leading-tight ${color.text} line-clamp-2" title="${escapeHtml(subject)}">${escapeHtml(subject)}</div>
-                            </td>
-                        `;
-                        p += span;
-                    } else {
-                        html += `
-                            <td onclick="handleCellClick('${escapeHtml(day)}', ${p})" class="p-1 border border-slate-300 text-center cursor-pointer hover:bg-indigo-50/60 transition text-slate-300">
-                                <span class="text-[10px]">+</span>
-                            </td>
-                        `;
-                        p++;
-                    }
-                }
-                html += `</tr>`;
-            });
-            tbody.innerHTML = html;
-        }
-
-        function handleCellClick(day, period) {
-            if (!requireLogin()) return;
-            const key = `${day}-${period}`;
-            const subject = schedule[key];
-            selectedCell = { day, period, subject: subject || '' };
-
-            if (subject) {
-                document.getElementById('actionModalSubject').textContent = subject;
-                document.getElementById('actionModalTime').textContent = `${day} • Jam ke-${period}`;
-                openModal('actionModal');
-            } else {
-                openScheduleModal(day, period);
-            }
-        }
-
-        function openScheduleModal(day = 'Senin', period = 1, subject = '') {
-            if (!requireLogin()) return;
-            populatePeriodOptions();
-            populateSubjectOptions();
-            document.getElementById('inputDay').value = day;
-            document.getElementById('inputPeriodStart').value = period;
-            document.getElementById('inputPeriodEnd').value = period;
-            document.getElementById('inputSubject').value = subject;
-            openModal('scheduleModal');
-        }
-
-        function saveSchedule(e) {
-            e.preventDefault();
-            if (!requireLogin()) return;
-
-            const day = document.getElementById('inputDay').value;
-            const start = parseInt(document.getElementById('inputPeriodStart').value, 10);
-            const end = parseInt(document.getElementById('inputPeriodEnd').value, 10);
-            const subject = document.getElementById('inputSubject').value.trim();
-
-            if (!subject) return;
-            const pStart = Math.min(start, end);
-            const pEnd = Math.max(start, end);
-
-            for (let p = pStart; p <= pEnd; p++) {
-                schedule[`${day}-${p}`] = subject;
-            }
-
-            if (!subjects.includes(subject)) {
-                subjects.push(subject);
-                subjects.sort((a, b) => a.localeCompare(b));
-                localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
-            }
-
-            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
-            renderScheduleTable();
-            renderSubjectsSheet();
-            closeModal('scheduleModal');
-            showToast(`Jadwal ${subject} (${day}, Jam ${pStart}-${pEnd}) disimpan`);
-
-            if (GAS_WEB_APP_URL) {
-                callGasApi('saveUserSchedule', { userName: getActiveTargetName(), schedule }).catch(console.error);
-                callGasApi('saveUserSubjects', { userName: getActiveTargetName(), subjects }).catch(console.error);
-            }
-        }
-
-        function editSelectedSchedule() {
-            if (!selectedCell) return;
-            closeModal('actionModal');
-            openScheduleModal(selectedCell.day, selectedCell.period, selectedCell.subject);
-        }
-
-        function deleteSelectedSchedule() {
-            if (!selectedCell || !requireLogin()) return;
-            const key = `${selectedCell.day}-${selectedCell.period}`;
-            delete schedule[key];
-            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
-            renderScheduleTable();
-            renderSubjectsSheet();
-            closeModal('actionModal');
-            showToast("Jadwal berhasil dihapus");
-
-            if (GAS_WEB_APP_URL) {
-                callGasApi('saveUserSchedule', { userName: getActiveTargetName(), schedule }).catch(console.error);
-            }
-        }
-
-        // ================= SHEET MATA PELAJARAN =================
-        function renderSubjectsSheet() {
-            const tbody = document.getElementById('subjectsTableBody');
-            const badge = document.getElementById('subjectCountBadge');
-            if (!tbody) return;
-
-            if (badge) badge.textContent = `${subjects.length} Mata Pelajaran`;
-            populateSubjectOptions();
-
-            if (subjects.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400 text-xs">Belum ada mata pelajaran. Tambahkan manual atau dari Input Jadwal.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = subjects.map((subj, idx) => {
-                const jamCount = Object.values(schedule).filter(s => s === subj).length;
-                const noteCount = notes.filter(n => n.subject === subj).length;
-                const color = getSubjectColor(subj);
-                return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="px-4 py-2.5 text-center border border-slate-200 text-slate-500 text-xs">${idx + 1}</td>
-                        <td class="px-4 py-2.5 border border-slate-200 font-semibold text-xs ${color.text}">${escapeHtml(subj)}</td>
-                        <td class="px-4 py-2.5 text-center border border-slate-200 text-xs font-medium">${jamCount} Jam</td>
-                        <td class="px-4 py-2.5 text-center border border-slate-200 text-xs font-medium">${noteCount} Catatan</td>
-                        <td class="px-4 py-2.5 text-center border border-slate-200">
-                            <div class="flex items-center justify-center gap-1.5">
-                                <button onclick="openAddNoteModalForSubject('${escapeHtml(subj)}')" title="Tambah Catatan" class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs"><i class="fa-solid fa-plus"></i></button>
-                                <button onclick="openEditSubjectModal(${idx})" title="Ubah Nama" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteSubject(${idx})" title="Hapus" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function openAddSubjectModal() {
-            if (!requireLogin()) return;
-            editingSubjectIndex = null;
-            document.getElementById('subjectModalTitle').textContent = 'Tambah Mata Pelajaran';
-            document.getElementById('newSubjectName').value = '';
-            openModal('addSubjectModal');
-        }
-
-        function openEditSubjectModal(idx) {
-            if (!requireLogin()) return;
-            editingSubjectIndex = idx;
-            document.getElementById('subjectModalTitle').textContent = 'Ubah Mata Pelajaran';
-            document.getElementById('newSubjectName').value = subjects[idx] || '';
-            openModal('addSubjectModal');
-        }
-
-        function saveNewSubject(e) {
-            e.preventDefault();
-            if (!requireLogin()) return;
-            const name = document.getElementById('newSubjectName').value.trim();
-            if (!name) return;
-
-            if (editingSubjectIndex !== null) {
-                const oldName = subjects[editingSubjectIndex];
-                subjects[editingSubjectIndex] = name;
-                Object.keys(schedule).forEach(k => {
-                    if (schedule[k] === oldName) schedule[k] = name;
-                });
-                notes.forEach(n => {
-                    if (n.subject === oldName) n.subject = name;
-                });
-                localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
-                localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
-            } else {
-                if (!subjects.includes(name)) subjects.push(name);
-            }
-
-            subjects.sort((a, b) => a.localeCompare(b));
-            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
-            renderSubjectsSheet();
-            renderScheduleTable();
-            renderAllNotes();
-            closeModal('addSubjectModal');
-            showToast("Mata pelajaran berhasil disimpan");
-
-            if (GAS_WEB_APP_URL) {
-                callGasApi('saveUserSubjects', { userName: getActiveTargetName(), subjects }).catch(console.error);
-            }
-        }
-
-        function deleteSubject(idx) {
-            if (!requireLogin()) return;
-            const name = subjects[idx];
-            subjects.splice(idx, 1);
-            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
-            renderSubjectsSheet();
-            showToast(`Mata pelajaran ${name} dihapus`);
-
-            if (GAS_WEB_APP_URL) {
-                callGasApi('saveUserSubjects', { userName: getActiveTargetName(), subjects }).catch(console.error);
-            }
-        }
-
-        // ================= CATATAN, FOTO & VOICE NOTE KE TEKS =================
-        function openAddNoteModal() {
-            if (!selectedCell || !requireLogin()) return;
-            closeModal('actionModal');
-            openAddNoteModalForSubject(selectedCell.subject);
-        }
-
-        function openAddNoteModalFromView() {
-            if (!selectedCell || !requireLogin()) return;
-            closeModal('viewNotesModal');
-            openAddNoteModalForSubject(selectedCell.subject);
-        }
-
-        function openAddNoteModalForSubject(subject) {
-            if (!requireLogin()) return;
-            editingNoteId = null;
-            selectedCell = selectedCell || { subject };
-            selectedCell.subject = subject;
-            currentNotePhoto = null;
-            currentNoteAudio = null;
-
-            document.getElementById('noteModalTitle').textContent = 'Masukkan Catatan Baru';
-            document.getElementById('noteModalSubtitle').textContent = subject;
-            document.getElementById('noteDate').valueAsDate = new Date();
-            document.getElementById('noteTitle').value = '';
-            document.getElementById('noteContent').value = '';
-            document.getElementById('notePhotoInput').value = '';
-            document.getElementById('notePhotoPreview').classList.add('hidden');
-            document.getElementById('noteAudioInput').value = '';
-            document.getElementById('noteAudioPreview').classList.add('hidden');
-            document.getElementById('recordStatus').classList.add('hidden');
-            openModal('noteModal');
-        }
-
-        function openEditNoteModal(noteId) {
-            if (!requireLogin()) return;
-            const note = notes.find(n => n.id === noteId);
-            if (!note) return;
-
-            editingNoteId = note.id;
-            selectedCell = { subject: note.subject };
-            currentNotePhoto = note.photo || null;
-            currentNoteAudio = note.audio || null;
-
-            document.getElementById('noteModalTitle').textContent = 'Edit Catatan Pelajaran';
-            document.getElementById('noteModalSubtitle').textContent = note.subject;
-            document.getElementById('noteDate').value = note.date || '';
-            document.getElementById('noteTitle').value = note.title || '';
-            document.getElementById('noteContent').value = note.content || '';
-
-            if (currentNotePhoto) {
-                document.getElementById('notePhotoImg').src = currentNotePhoto;
-                document.getElementById('notePhotoPreview').classList.remove('hidden');
-            } else {
-                document.getElementById('notePhotoPreview').classList.add('hidden');
-            }
-
-            if (currentNoteAudio) {
-                document.getElementById('noteAudioPlayer').src = currentNoteAudio;
-                document.getElementById('noteAudioPreview').classList.remove('hidden');
-            } else {
-                document.getElementById('noteAudioPreview').classList.add('hidden');
-            }
-
-            closeModal('viewNotesModal');
-            openModal('noteModal');
-        }
-
-        function saveNote(e) {
-            e.preventDefault();
-            if (!requireLogin() || !selectedCell) return;
-
-            const noteData = {
-                id: editingNoteId || ('note_' + Date.now()),
-                subject: selectedCell.subject,
-                date: document.getElementById('noteDate').value,
-                title: document.getElementById('noteTitle').value.trim(),
-                content: document.getElementById('noteContent').value.trim(),
-                photo: currentNotePhoto || '',
-                audio: currentNoteAudio || '',
-                updatedAt: new Date().toISOString()
-            };
-
-            if (editingNoteId) {
-                const idx = notes.findIndex(n => n.id === editingNoteId);
-                if (idx !== -1) notes[idx] = noteData;
-            } else {
-                notes.unshift(noteData);
-            }
-
-            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
-            renderAllNotes();
-            renderSubjectsSheet();
-            closeModal('noteModal');
-            showToast(editingNoteId ? "Catatan berhasil diperbarui" : "Catatan baru berhasil disimpan");
-
-            if (GAS_WEB_APP_URL) {
-                callGasApi('addUserNote', { userName: getActiveTargetName(), note: noteData }).catch(console.error);
-            }
-        }
-
-        function deleteNote(noteId) {
-            if (!requireLogin()) return;
-            notes = notes.filter(n => n.id !== noteId);
-            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
-            renderAllNotes();
-            renderSubjectsSheet();
-            if (!document.getElementById('viewNotesModal').classList.contains('hidden')) {
-                openViewNotesModal();
-            }
-            showToast("Catatan berhasil dihapus");
-
-            if (GAS_WEB_APP_URL) {
-                callGasApi('deleteUserNote', { userName: getActiveTargetName(), noteId }).catch(console.error);
-            }
-        }
-
-        function openViewNotesModal() {
-            if (!selectedCell) return;
-            closeModal('actionModal');
-            const listEl = document.getElementById('viewNotesList');
-            const subjectNotes = notes.filter(n => n.subject === selectedCell.subject);
-
-            document.getElementById('viewNotesTitle').textContent = selectedCell.subject;
-            document.getElementById('viewNotesSubtitle').textContent = `${subjectNotes.length} catatan tersimpan`;
-
-            if (subjectNotes.length === 0) {
-                listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">Belum ada catatan untuk ${escapeHtml(selectedCell.subject)}.</p>`;
-            } else {
-                listEl.innerHTML = subjectNotes.map(n => `
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(n.title)}</h4>
-                                <p class="text-[11px] text-slate-500"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(n.date)}</p>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="previewNoteFull('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs" title="Preview"><i class="fa-solid fa-expand"></i></button>
-                                <button onclick="openEditNoteModal('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteNote('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <p class="text-xs text-slate-700 whitespace-pre-line line-clamp-3">${escapeHtml(n.content)}</p>
-                        ${n.photo ? `<img src="${n.photo}" class="w-full max-h-40 object-cover rounded-lg border border-slate-200">` : ''}
-                        ${n.audio ? `<audio controls src="${n.audio}" class="w-full h-8"></audio>` : ''}
-                    </div>
-                `).join('');
-            }
-            openModal('viewNotesModal');
-        }
-
-        function renderAllNotes() {
-            const container = document.getElementById('allNotesContainer');
-            if (!container) return;
-            const query = (document.getElementById('searchNotesInput')?.value || '').trim().toLowerCase();
-
-            const filtered = notes.filter(n =>
-                (n.subject || '').toLowerCase().includes(query) ||
-                (n.title || '').toLowerCase().includes(query) ||
-                (n.content || '').toLowerCase().includes(query)
-            );
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-400 text-sm">Belum ada catatan pelajaran yang sesuai.</div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(n => {
-                const color = getSubjectColor(n.subject);
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col gap-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${color.bg} ${color.text} border ${color.border}">${escapeHtml(n.subject)}</span>
-                            <div class="flex items-center gap-1">
-                                <button onclick="previewNoteFull('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:text-indigo-600 text-xs" title="Lihat Penuh"><i class="fa-solid fa-expand"></i></button>
-                                <button onclick="openEditNoteModal('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteNote('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </div>
-                        <div>
-                            <h3 class="font-bold text-slate-800 text-base leading-snug">${escapeHtml(n.title)}</h3>
-                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${formatDate(n.date)}</p>
-                        </div>
-                        <p class="text-xs text-slate-600 whitespace-pre-line line-clamp-4 flex-1">${escapeHtml(n.content)}</p>
-                        ${n.photo ? `<img src="${n.photo}" class="w-full h-36 object-cover rounded-xl border border-slate-200">` : ''}
-                        ${n.audio ? `<audio controls src="${n.audio}" class="w-full h-8"></audio>` : ''}
                     </div>
                 `;
             }).join('');
@@ -2526,6 +1568,930 @@
             }).catch(() => {
                 showToast("Izin mikrofon ditolak.");
             });
+        }
+
+        // ================= HELPER UMUM & UI =================
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return String(dateStr);
+                return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            } catch (e) {
+                return String(dateStr);
+            }
+        }
+
+        function normalizeDrivePhotoUrl(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (raw.includes('drive.google.com') && match && match[1]) {
+                return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+            }
+            return raw;
+        }
+
+        let toastTimer = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            if (iconEl) {
+                iconEl.className = isError
+                    ? 'fa-solid fa-circle-exclamation text-rose-400'
+                    : 'fa-solid fa-circle-check text-emerald-400';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            if (id === 'fullNotePreviewModal') {
+                el.classList.add('flex');
+            } else {
+                el.classList.add('flex');
+            }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar || !overlay) return;
+            const isHidden = sidebar.classList.contains('-translate-x-full');
+            sidebar.classList.toggle('-translate-x-full', !isHidden);
+            overlay.classList.toggle('hidden', !isHidden);
+        }
+
+        function toggleSettingsMenu() {
+            const sub = document.getElementById('settingsSubmenu');
+            const chev = document.getElementById('settingsChevron');
+            if (sub) sub.classList.toggle('hidden');
+            if (chev) chev.classList.toggle('rotate-180');
+        }
+
+        function switchPage(page) {
+            const pages = ['beranda', 'catatan', 'mapel'];
+            const subtitles = {
+                beranda: 'Jadwal Mata Pelajaran Mingguan',
+                catatan: 'Arsip Semua Catatan Pelajaran',
+                mapel: 'Daftar Sheet Mata Pelajaran'
+            };
+
+            pages.forEach(p => {
+                const sec = document.getElementById('page-' + p);
+                if (sec) sec.classList.toggle('hidden', p !== page);
+
+                const nav = document.getElementById('nav-' + p);
+                if (nav) {
+                    if (p === page) {
+                        nav.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+                    } else {
+                        nav.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
+                    }
+                }
+
+                const bnav = document.getElementById('bnav-' + p);
+                if (bnav) {
+                    bnav.classList.toggle('text-indigo-600', p === page);
+                    bnav.classList.toggle('text-slate-500', p !== page);
+                }
+            });
+
+            const subtitleEl = document.getElementById('pageSubtitle');
+            if (subtitleEl) subtitleEl.textContent = subtitles[page] || '';
+
+            if (page === 'beranda') renderScheduleTable();
+            if (page === 'mapel') renderSubjectsSheet();
+            if (page === 'catatan') renderAllNotes();
+
+            const sidebar = document.getElementById('sidebar');
+            if ((window.innerWidth < 1024 || document.body.classList.contains('mobile-mode')) && sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            if (btn) {
+                btn.innerHTML = isHidden
+                    ? '<i class="fa-solid fa-eye-slash text-sm"></i>'
+                    : '<i class="fa-solid fa-eye text-sm"></i>';
+            }
+        }
+
+        // ================= PROFIL =================
+        function renderProfile() {
+            const photoEl = document.getElementById('sidebarPhoto');
+            const nameEl = document.getElementById('sidebarName');
+            const classEl = document.getElementById('sidebarClass');
+            const roleBadge = document.getElementById('sidebarRoleBadge');
+
+            if (photoEl) photoEl.src = profile.photo || 'https://placehold.co/150x150/94a3b8/ffffff?text=?';
+            if (nameEl) nameEl.textContent = profile.name || 'Belum Login';
+            if (classEl) classEl.textContent = profile.kelas || 'Silakan Login';
+
+            if (roleBadge) {
+                if (currentUser && profile.role) {
+                    roleBadge.classList.remove('hidden');
+                    if (profile.role === 'admin') {
+                        roleBadge.textContent = 'ADMIN';
+                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+                    } else {
+                        roleBadge.textContent = 'USER';
+                        roleBadge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                    }
+                } else {
+                    roleBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        function openProfileModal() {
+            if (!requireLogin()) return;
+            tempProfilePhotoDataUrl = null;
+            document.getElementById('profNameInput').value = profile.name || '';
+            document.getElementById('profClassInput').value = profile.kelas || '';
+            const isDataUrl = String(profile.photo || '').startsWith('data:');
+            document.getElementById('profPhotoInput').value = isDataUrl ? '' : (profile.photo || '');
+            document.getElementById('profPhotoPreview').src = profile.photo || 'https://placehold.co/150x150/4f46e5/ffffff?text=S';
+            const fileInput = document.getElementById('profPhotoFileInput');
+            if (fileInput) fileInput.value = '';
+            openModal('profileModal');
+        }
+
+        function handleProfilePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = evt => {
+                tempProfilePhotoDataUrl = evt.target.result;
+                document.getElementById('profPhotoPreview').src = tempProfilePhotoDataUrl;
+                document.getElementById('profPhotoInput').value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetProfilePhotoPreview() {
+            const name = document.getElementById('profNameInput').value.trim() || 'S';
+            tempProfilePhotoDataUrl = 'https://placehold.co/150x150/4f46e5/ffffff?text=' + encodeURIComponent(name.charAt(0).toUpperCase());
+            document.getElementById('profPhotoPreview').src = tempProfilePhotoDataUrl;
+            document.getElementById('profPhotoInput').value = '';
+            const fileInput = document.getElementById('profPhotoFileInput');
+            if (fileInput) fileInput.value = '';
+        }
+
+        function syncProfileUrlPreview() {
+            const url = document.getElementById('profPhotoInput').value.trim();
+            if (url) {
+                tempProfilePhotoDataUrl = null;
+                document.getElementById('profPhotoPreview').src = normalizeDrivePhotoUrl(url);
+            }
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            if (!requireLogin()) return;
+
+            const name = document.getElementById('profNameInput').value.trim();
+            const kelas = document.getElementById('profClassInput').value.trim();
+            const urlPhoto = document.getElementById('profPhotoInput').value.trim();
+            const finalPhoto = tempProfilePhotoDataUrl || normalizeDrivePhotoUrl(urlPhoto) || profile.photo;
+
+            profile.name = name;
+            profile.kelas = kelas;
+            profile.photo = finalPhoto;
+            profile.updatedAt = Date.now();
+
+            if (accounts[currentUser]) {
+                accounts[currentUser].name = name;
+                accounts[currentUser].kelas = kelas;
+                accounts[currentUser].photo = finalPhoto;
+                accounts[currentUser].updatedAt = profile.updatedAt;
+                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+            }
+
+            renderProfile();
+            closeModal('profileModal');
+            showToast('Profil berhasil diperbarui');
+
+            callGasApi('updateUserProfile', {
+                username: currentUser,
+                name,
+                kelas,
+                photo: finalPhoto
+            }).catch(console.error);
+        }
+
+        // ================= AUTENTIKASI & OTP WHATSAPP =================
+        function openAuthModal(tab = 'login') {
+            switchAuthTab(tab);
+            openModal('authModal');
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+            document.getElementById('authModalTitle').textContent = isLogin ? 'Login Akun' : 'Daftar Akun Baru';
+
+            const loginBtn = document.getElementById('tabLoginBtn');
+            const regBtn = document.getElementById('tabRegisterBtn');
+            if (isLogin) {
+                loginBtn.className = 'flex-1 py-2.5 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white transition';
+                regBtn.className = 'flex-1 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+            } else {
+                regBtn.className = 'flex-1 py-2.5 text-sm font-semibold text-indigo-600 border-b-2 border-indigo-600 bg-white transition';
+                loginBtn.className = 'flex-1 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                showToast('Memverifikasi akun...');
+                const res = await callGasApi('loginAccount', { username, password });
+                if (res && res.success && res.user) {
+                    const u = res.user;
+                    accounts[u.username] = {
+                        username: u.username,
+                        name: u.name,
+                        kelas: u.kelas,
+                        photo: u.photo,
+                        role: u.role || 'user',
+                        spreadsheetId: u.spreadsheetId || '',
+                        updatedAt: Date.now()
+                    };
+                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                    currentUser = u.username;
+                    managedUser = null;
+                    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+
+                    if (res.data) {
+                        localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(res.data.schedule || {}));
+                        localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(res.data.subjects || []));
+                        localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(res.data.notes || []));
+                    }
+
+                    loadUserData();
+                    updateAuthUI();
+                    renderProfile();
+                    renderScheduleTable();
+                    renderSubjectsSheet();
+                    renderAllNotes();
+                    closeModal('authModal');
+                    showToast('Selamat datang, ' + u.name + '!');
+                } else {
+                    showToast((res && res.message) || 'Login gagal', true);
+                }
+            } catch (err) {
+                if (accounts[username]) {
+                    currentUser = username;
+                    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+                    loadUserData();
+                    updateAuthUI();
+                    renderProfile();
+                    renderScheduleTable();
+                    renderSubjectsSheet();
+                    renderAllNotes();
+                    closeModal('authModal');
+                    showToast('Login offline berhasil');
+                } else {
+                    showToast('Gagal terhubung ke server', true);
+                }
+            }
+        }
+
+        function setOtpStatusNotice(text, type = 'info') {
+            const el = document.getElementById('otpStatusNotice');
+            if (!el) return;
+            el.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-amber-100', 'text-amber-800', 'bg-rose-100', 'text-rose-800');
+            if (type === 'success') el.classList.add('bg-emerald-100', 'text-emerald-800');
+            else if (type === 'error') el.classList.add('bg-rose-100', 'text-rose-800');
+            else el.classList.add('bg-amber-100', 'text-amber-800');
+            el.textContent = text;
+        }
+
+        async function requestOtpViaWhatsApp() {
+            const name = document.getElementById('regName').value.trim();
+            const kelas = document.getElementById('regClass').value.trim();
+            const semester = document.getElementById('regSemester').value;
+            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const password = document.getElementById('regPassword').value;
+            const waNumber = document.getElementById('regWaNumber').value.trim();
+
+            if (!name || !kelas || !semester || !username || !password || !waNumber) {
+                showToast('Lengkapi semua data pendaftaran terlebih dahulu', true);
+                return;
+            }
+
+            try {
+                setOtpStatusNotice('Mengirim permohonan ke Admin...', 'info');
+                const res = await callGasApi('requestOtpApproval', {
+                    data: { name, kelas: `${kelas} (${semester})`, username, waNumber }
+                });
+                if (res && res.status === 'REJECTED') {
+                    setOtpStatusNotice(res.message || 'Permohonan ditolak Admin.', 'error');
+                    return;
+                }
+                if (res && res.success) {
+                    setOtpStatusNotice(res.message || 'Permohonan terkirim! Masukkan kode OTP setelah masuk ke WA Anda.', 'success');
+                    document.getElementById('otpInputContainer').classList.remove('hidden');
+                } else {
+                    setOtpStatusNotice((res && res.message) || 'Gagal mengajukan OTP.', 'error');
+                }
+            } catch (err) {
+                setOtpStatusNotice('Gagal terhubung ke server. Coba lagi.', 'error');
+            }
+        }
+
+        async function checkMyOtpStatus() {
+            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            if (!username) {
+                showToast('Isi username terlebih dahulu', true);
+                return;
+            }
+            try {
+                const res = await callGasApi('checkOtpStatus', { username });
+                const status = (res && res.status) || 'NONE';
+                if (status === 'APPROVED') {
+                    setOtpStatusNotice('Disetujui! Silakan cek WhatsApp Anda dan masukkan 6 digit kode OTP.', 'success');
+                    document.getElementById('otpInputContainer').classList.remove('hidden');
+                } else if (status === 'PENDING') {
+                    setOtpStatusNotice('Menunggu persetujuan Admin.', 'info');
+                    document.getElementById('otpInputContainer').classList.remove('hidden');
+                } else if (status === 'REJECTED') {
+                    setOtpStatusNotice('Permohonan Anda DITOLAK oleh Admin.', 'error');
+                } else {
+                    setOtpStatusNotice('Belum ada permohonan OTP untuk username ini.', 'info');
+                }
+            } catch (err) {
+                setOtpStatusNotice('Gagal mengecek status OTP.', 'error');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const kelas = document.getElementById('regClass').value.trim();
+            const semester = document.getElementById('regSemester').value;
+            const username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/\s+/g, '');
+            const password = document.getElementById('regPassword').value;
+            const waNumber = document.getElementById('regWaNumber').value.trim();
+            const otp = document.getElementById('regOtpInput').value.trim();
+
+            if (!otp) {
+                showToast('Masukkan 6 digit kode OTP dari WhatsApp Anda', true);
+                return;
+            }
+
+            try {
+                showToast('Mendaftarkan akun...');
+                const res = await callGasApi('registerAccount', {
+                    data: { name, kelas: `${kelas} (${semester})`, username, password, waNumber, otp }
+                });
+                if (res && res.success && res.user) {
+                    const u = res.user;
+                    accounts[u.username] = { ...u };
+                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                    currentUser = u.username;
+                    managedUser = null;
+                    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, currentUser);
+                    loadUserData();
+                    updateAuthUI();
+                    renderProfile();
+                    renderScheduleTable();
+                    renderSubjectsSheet();
+                    renderAllNotes();
+                    closeModal('authModal');
+                    showToast('Pendaftaran berhasil! Selamat datang, ' + u.name);
+                } else {
+                    showToast((res && res.message) || 'Pendaftaran gagal', true);
+                }
+            } catch (err) {
+                showToast('Gagal terhubung ke server', true);
+            }
+        }
+
+        function openAdminOtpModal() {
+            if (!requireLogin() || profile.role !== 'admin') return;
+            openModal('adminOtpModal');
+            loadAdminOtpRequests();
+        }
+
+        async function loadAdminOtpRequests(badgeOnly = false) {
+            try {
+                const res = await callGasApi('getOtpRequests');
+                const list = (res && res.success && Array.isArray(res.requests)) ? res.requests : [];
+                const pendingCount = list.filter(r => r.status === 'PENDING').length;
+
+                const badge = document.getElementById('pendingOtpBadge');
+                if (badge) {
+                    badge.textContent = pendingCount;
+                    badge.classList.toggle('hidden', pendingCount === 0);
+                }
+                if (badgeOnly) return;
+
+                const container = document.getElementById('adminOtpList');
+                if (!container) return;
+                if (list.length === 0) {
+                    container.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">Belum ada permohonan OTP.</p>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(r => {
+                    const isPending = r.status === 'PENDING';
+                    const badgeClass = r.status === 'APPROVED'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : r.status === 'REJECTED'
+                            ? 'bg-rose-100 text-rose-700'
+                            : r.status === 'USED'
+                                ? 'bg-slate-200 text-slate-600'
+                                : 'bg-amber-100 text-amber-700';
+
+                    return `
+                        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(r.name)}</h4>
+                                    <p class="text-xs text-slate-500">${escapeHtml(r.kelas)} • @${escapeHtml(r.username)} • WA: ${escapeHtml(r.waNumber)}</p>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(r.status)}</span>
+                            </div>
+                            ${isPending ? `
+                                <div class="flex gap-2 pt-1">
+                                    <button onclick="decideOtp('${escapeHtml(r.username)}', 'APPROVED')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">IYA (Kirim OTP)</button>
+                                    <button onclick="decideOtp('${escapeHtml(r.username)}', 'REJECTED')" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">TIDAK (Tolak)</button>
+                                </div>
+                            ` : `<p class="text-[11px] text-slate-400">Kode OTP: <span class="font-mono font-bold text-slate-600">${escapeHtml(r.otpCode)}</span></p>`}
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function decideOtp(username, decision) {
+            try {
+                const res = await callGasApi('decideOtpRequest', { username, decision });
+                if (res && res.success) {
+                    showToast(decision === 'APPROVED' ? 'Permohonan disetujui & OTP dikirim ke WA user' : 'Permohonan ditolak');
+                    loadAdminOtpRequests();
+                } else {
+                    showToast((res && res.message) || 'Gagal memproses keputusan', true);
+                }
+            } catch (err) {
+                showToast('Gagal menghubungi server', true);
+            }
+        }
+
+        // ================= MANAJEMEN USER OLEH ADMIN =================
+        async function selectUserToManage(username, targetPage = 'beranda') {
+            if (!requireLogin() || profile.role !== 'admin') return;
+            const userObj = allUsersList.find(u => u.username === username) || { username, name: username };
+            managedUser = userObj;
+
+            document.getElementById('adminManagedUserName').textContent = userObj.name;
+            document.getElementById('adminManageBanner').classList.remove('hidden');
+
+            try {
+                const res = await callGasApi('getUserData', { userName: userObj.name || userObj.username });
+                if (res && res.success && res.data) {
+                    schedule = res.data.schedule || {};
+                    subjects = res.data.subjects || [];
+                    notes = res.data.notes || [];
+                    localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+                    localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+                    localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+                }
+            } catch (e) {
+                schedule = JSON.parse(localStorage.getItem(getUserStorageKey('schedule')) || '{}');
+                subjects = JSON.parse(localStorage.getItem(getUserStorageKey('subjects')) || '[]');
+                notes = JSON.parse(localStorage.getItem(getUserStorageKey('notes')) || '[]');
+            }
+
+            renderAdminUsersSubmenu();
+            renderScheduleTable();
+            renderSubjectsSheet();
+            renderAllNotes();
+
+            if (targetPage === 'jadwal') {
+                switchPage('beranda');
+                openScheduleModal();
+            } else {
+                switchPage(targetPage);
+            }
+        }
+
+        function exitAdminManageMode() {
+            managedUser = null;
+            document.getElementById('adminManageBanner').classList.add('hidden');
+            loadUserData();
+            renderAdminUsersSubmenu();
+            renderScheduleTable();
+            renderSubjectsSheet();
+            renderAllNotes();
+            showToast('Kembali ke akun Admin');
+        }
+
+        function requestDeleteUser(username, name) {
+            if (!requireLogin() || profile.role !== 'admin') return;
+            pendingDeleteUser = { username, name };
+            document.getElementById('deleteUserTargetName').textContent = name || username;
+            openModal('deleteUserConfirmModal');
+        }
+
+        async function confirmDeleteUser() {
+            if (!pendingDeleteUser) return;
+            const { username, name } = pendingDeleteUser;
+            const btn = document.getElementById('btnConfirmDeleteUser');
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await callGasApi('deleteUser', { username });
+                if (res && res.success) {
+                    delete accounts[username];
+                    localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                    if (managedUser && managedUser.username === username) {
+                        exitAdminManageMode();
+                    }
+                    allUsersList = allUsersList.filter(u => u.username !== username);
+                    renderAdminUsersSubmenu();
+                    closeModal('deleteUserConfirmModal');
+                    showToast(res.message || `User ${name} berhasil dihapus`);
+                } else {
+                    showToast((res && res.message) || 'Gagal menghapus user', true);
+                }
+            } catch (err) {
+                showToast('Gagal menghubungi server', true);
+            } finally {
+                if (btn) btn.disabled = false;
+                pendingDeleteUser = null;
+            }
+        }
+
+        // ================= JADWAL (AUTO-MERGE COLSPAN) =================
+        function renderScheduleTable() {
+            const tbody = document.getElementById('scheduleTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = DAYS.map(day => {
+                let cellsHtml = `<td class="sticky left-0 z-10 bg-slate-100 font-bold text-slate-700 px-2.5 py-2 border border-slate-300 whitespace-nowrap">${day}</td>`;
+                let i = 0;
+
+                while (i < PERIODS.length) {
+                    const pStart = PERIODS[i];
+                    const subject = (schedule[`${day}-${pStart}`] || '').trim();
+
+                    if (!subject) {
+                        cellsHtml += `
+                            <td onclick="openScheduleModal('${day}', ${pStart})" class="px-1 py-2 border border-slate-300 text-center text-slate-300 hover:bg-indigo-50/50 cursor-pointer transition">
+                                -
+                            </td>`;
+                        i++;
+                        continue;
+                    }
+
+                    let span = 1;
+                    while (
+                        i + span < PERIODS.length &&
+                        (schedule[`${day}-${PERIODS[i + span]}`] || '').trim().toLowerCase() === subject.toLowerCase()
+                    ) {
+                        span++;
+                    }
+                    const pEnd = PERIODS[i + span - 1];
+                    const color = getSubjectColor(subject);
+
+                    cellsHtml += `
+                        <td colspan="${span}" onclick="openActionModal('${day}', ${pStart}, ${pEnd}, '${escapeHtml(subject)}')" class="p-1 border border-slate-300 cursor-pointer transition ${color.bg}">
+                            <div class="rounded-lg border ${color.border} px-1.5 py-1.5 text-center shadow-sm">
+                                <div class="font-bold ${color.text} leading-tight truncate">${escapeHtml(subject)}</div>
+                                ${span > 1 ? `<div class="text-[9px] font-semibold mt-0.5 ${color.badge}">Jam ${pStart}–${pEnd}</div>` : ''}
+                            </div>
+                        </td>`;
+                    i += span;
+                }
+
+                return `<tr>${cellsHtml}</tr>`;
+            }).join('');
+        }
+
+        function openScheduleModal(day = 'Senin', periodStart = 1, periodEnd = null) {
+            if (!requireLogin()) return;
+            populateSubjectOptions();
+            document.getElementById('inputDay').value = day;
+            document.getElementById('inputPeriodStart').value = String(periodStart);
+            document.getElementById('inputPeriodEnd').value = String(periodEnd || periodStart);
+            document.getElementById('inputSubject').value = schedule[`${day}-${periodStart}`] || '';
+            openModal('scheduleModal');
+        }
+
+        function saveSchedule(e) {
+            e.preventDefault();
+            if (!requireLogin()) return;
+
+            const day = document.getElementById('inputDay').value;
+            let pStart = parseInt(document.getElementById('inputPeriodStart').value, 10);
+            let pEnd = parseInt(document.getElementById('inputPeriodEnd').value, 10);
+            const subject = document.getElementById('inputSubject').value.trim();
+
+            if (pEnd < pStart) [pStart, pEnd] = [pEnd, pStart];
+            for (let p = pStart; p <= pEnd; p++) {
+                schedule[`${day}-${p}`] = subject;
+            }
+
+            if (subject && !subjects.some(s => s.toLowerCase() === subject.toLowerCase())) {
+                subjects.push(subject);
+                localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+                callGasApi('saveUserSubjects', { userName: getActiveTargetName(), subjects }).catch(console.error);
+            }
+
+            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+            renderScheduleTable();
+            renderSubjectsSheet();
+            closeModal('scheduleModal');
+            showToast('Jadwal berhasil disimpan');
+
+            callGasApi('saveUserSchedule', { userName: getActiveTargetName(), schedule }).catch(console.error);
+        }
+
+        function openActionModal(day, pStart, pEnd, subject) {
+            if (!requireLogin()) return;
+            selectedCell = { day, pStart, pEnd, subject };
+            document.getElementById('actionModalSubject').textContent = subject;
+            document.getElementById('actionModalTime').textContent = pStart === pEnd
+                ? `${day} • Jam ke-${pStart}`
+                : `${day} • Jam ke-${pStart} s.d. ${pEnd}`;
+            openModal('actionModal');
+        }
+
+        function editSelectedSchedule() {
+            if (!selectedCell) return;
+            closeModal('actionModal');
+            openScheduleModal(selectedCell.day, selectedCell.pStart, selectedCell.pEnd);
+        }
+
+        function deleteSelectedSchedule() {
+            if (!selectedCell) return;
+            for (let p = selectedCell.pStart; p <= selectedCell.pEnd; p++) {
+                delete schedule[`${selectedCell.day}-${p}`];
+            }
+            localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+            closeModal('actionModal');
+            renderScheduleTable();
+            renderSubjectsSheet();
+            showToast('Jadwal berhasil dihapus');
+            callGasApi('saveUserSchedule', { userName: getActiveTargetName(), schedule }).catch(console.error);
+        }
+
+        // ================= MATA PELAJARAN =================
+        function renderSubjectsSheet() {
+            const tbody = document.getElementById('subjectsTableBody');
+            const badge = document.getElementById('subjectCountBadge');
+            if (!tbody) return;
+            if (badge) badge.textContent = `${subjects.length} Mata Pelajaran`;
+
+            if (subjects.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400 text-sm">Belum ada mata pelajaran.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = subjects.map((subj, idx) => {
+                const jamCount = Object.values(schedule).filter(v => String(v || '').trim().toLowerCase() === subj.toLowerCase()).length;
+                const noteCount = notes.filter(n => String(n.subject || '').trim().toLowerCase() === subj.toLowerCase()).length;
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-2.5 text-center border border-slate-200 font-medium">${idx + 1}</td>
+                        <td class="px-4 py-2.5 border border-slate-200 font-semibold text-slate-800">${escapeHtml(subj)}</td>
+                        <td class="px-4 py-2.5 text-center border border-slate-200">${jamCount} Jam</td>
+                        <td class="px-4 py-2.5 text-center border border-slate-200">${noteCount}</td>
+                        <td class="px-4 py-2.5 text-center border border-slate-200">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="editSubject(${idx})" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteSubject(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openAddSubjectModal() {
+            if (!requireLogin()) return;
+            editingSubjectIndex = null;
+            document.getElementById('subjectModalTitle').textContent = 'Tambah Mata Pelajaran';
+            document.getElementById('newSubjectName').value = '';
+            openModal('addSubjectModal');
+        }
+
+        function editSubject(index) {
+            if (!requireLogin()) return;
+            editingSubjectIndex = index;
+            document.getElementById('subjectModalTitle').textContent = 'Ubah Mata Pelajaran';
+            document.getElementById('newSubjectName').value = subjects[index] || '';
+            openModal('addSubjectModal');
+        }
+
+        function saveNewSubject(e) {
+            e.preventDefault();
+            const name = document.getElementById('newSubjectName').value.trim();
+            if (!name) return;
+
+            if (editingSubjectIndex !== null) {
+                const oldName = subjects[editingSubjectIndex];
+                subjects[editingSubjectIndex] = name;
+                Object.keys(schedule).forEach(k => {
+                    if (schedule[k] === oldName) schedule[k] = name;
+                });
+                localStorage.setItem(getUserStorageKey('schedule'), JSON.stringify(schedule));
+                callGasApi('saveUserSchedule', { userName: getActiveTargetName(), schedule }).catch(console.error);
+            } else {
+                if (!subjects.some(s => s.toLowerCase() === name.toLowerCase())) {
+                    subjects.push(name);
+                }
+            }
+
+            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+            renderSubjectsSheet();
+            renderScheduleTable();
+            closeModal('addSubjectModal');
+            showToast('Mata pelajaran disimpan');
+            callGasApi('saveUserSubjects', { userName: getActiveTargetName(), subjects }).catch(console.error);
+        }
+
+        function deleteSubject(index) {
+            if (!requireLogin()) return;
+            subjects.splice(index, 1);
+            localStorage.setItem(getUserStorageKey('subjects'), JSON.stringify(subjects));
+            renderSubjectsSheet();
+            showToast('Mata pelajaran dihapus');
+            callGasApi('saveUserSubjects', { userName: getActiveTargetName(), subjects }).catch(console.error);
+        }
+
+        // ================= CATATAN =================
+        function openAddNoteModal() {
+            if (!selectedCell) return;
+            closeModal('actionModal');
+            editingNoteId = null;
+            currentNotePhoto = null;
+            currentNoteAudio = null;
+            document.getElementById('noteModalTitle').textContent = 'Masukkan Catatan Baru';
+            document.getElementById('noteModalSubtitle').textContent = selectedCell.subject;
+            document.getElementById('noteDate').valueAsDate = new Date();
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('notePhotoPreview').classList.add('hidden');
+            document.getElementById('noteAudioPreview').classList.add('hidden');
+            openModal('noteModal');
+        }
+
+        function openAddNoteModalFromView() {
+            closeModal('viewNotesModal');
+            openAddNoteModal();
+        }
+
+        function openViewNotesModal() {
+            if (!selectedCell) return;
+            closeModal('actionModal');
+            const subj = selectedCell.subject;
+            document.getElementById('viewNotesTitle').textContent = `Materi: ${subj}`;
+            const listEl = document.getElementById('viewNotesList');
+            const filtered = notes.filter(n => String(n.subject || '').toLowerCase() === subj.toLowerCase());
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">Belum ada catatan tersimpan untuk mata pelajaran ini.</p>`;
+            } else {
+                listEl.innerHTML = filtered.map(n => `
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(n.title)}</h4>
+                                <p class="text-[11px] text-slate-500">${formatDate(n.date)}</p>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="previewNoteFull('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50 text-xs"><i class="fa-solid fa-expand"></i></button>
+                                <button onclick="deleteNote('${escapeHtml(n.id)}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-rose-600 hover:bg-rose-50 text-xs"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(n.content)}</p>
+                    </div>
+                `).join('');
+            }
+            openModal('viewNotesModal');
+        }
+
+        function saveNote(e) {
+            e.preventDefault();
+            if (!requireLogin()) return;
+
+            const note = {
+                id: editingNoteId || ('note_' + Date.now()),
+                subject: (selectedCell && selectedCell.subject) || 'Umum',
+                date: document.getElementById('noteDate').value,
+                title: document.getElementById('noteTitle').value.trim(),
+                content: document.getElementById('noteContent').value.trim(),
+                photo: currentNotePhoto || '',
+                audio: currentNoteAudio || '',
+                updatedAt: new Date().toISOString()
+            };
+
+            const existingIdx = notes.findIndex(n => n.id === note.id);
+            if (existingIdx >= 0) notes[existingIdx] = note;
+            else notes.unshift(note);
+
+            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+            renderAllNotes();
+            renderSubjectsSheet();
+            closeModal('noteModal');
+            showToast('Catatan berhasil disimpan');
+
+            callGasApi('addUserNote', { userName: getActiveTargetName(), note }).catch(console.error);
+        }
+
+        function deleteNote(noteId) {
+            if (!requireLogin()) return;
+            notes = notes.filter(n => n.id !== noteId);
+            localStorage.setItem(getUserStorageKey('notes'), JSON.stringify(notes));
+            renderAllNotes();
+            renderSubjectsSheet();
+            if (!document.getElementById('viewNotesModal').classList.contains('hidden')) {
+                openViewNotesModal();
+            }
+            showToast('Catatan berhasil dihapus');
+            callGasApi('deleteUserNote', { userName: getActiveTargetName(), noteId }).catch(console.error);
+        }
+
+        function renderAllNotes() {
+            const container = document.getElementById('allNotesContainer');
+            if (!container) return;
+            const query = (document.getElementById('searchNotesInput')?.value || '').trim().toLowerCase();
+            const filtered = notes.filter(n =>
+                !query ||
+                String(n.subject || '').toLowerCase().includes(query) ||
+                String(n.title || '').toLowerCase().includes(query) ||
+                String(n.content || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm bg-white rounded-2xl border border-slate-200">Belum ada catatan pelajaran.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(n => {
+                const color = getSubjectColor(n.subject);
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${color.bg} ${color.border} ${color.text}">${escapeHtml(n.subject)}</span>
+                                <span class="text-[11px] text-slate-400">${formatDate(n.date)}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 text-sm leading-snug">${escapeHtml(n.title)}</h3>
+                            <p class="text-xs text-slate-600 line-clamp-3 whitespace-pre-line">${escapeHtml(n.content)}</p>
+                        </div>
+                        <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+                            <button onclick="previewNoteFull('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold flex items-center gap-1"><i class="fa-solid fa-expand"></i> Buka</button>
+                            <button onclick="deleteNote('${escapeHtml(n.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
     </script>
 </body>

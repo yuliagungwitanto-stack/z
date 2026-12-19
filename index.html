@@ -931,6 +931,25 @@
         </div>
     </div>
 
+    <!-- 9. Modal Konfirmasi Hapus User & Spreadsheet Drive -->
+    <div id="deleteUserConfirmModal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+            <div class="p-6 text-center space-y-3">
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                    <i class="fa-solid fa-trash-can text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Hapus Data User?</h3>
+                <p class="text-sm text-slate-500">
+                    Anda akan menghapus akun <strong id="deleteUserTargetName" class="text-slate-800">-</strong> beserta <strong>file Spreadsheet</strong> miliknya di Google Drive.
+                </p>
+                <div class="pt-3 flex items-center justify-center gap-3">
+                    <button type="button" onclick="closeModal('deleteUserConfirmModal')" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Batal</button>
+                    <button type="button" id="btnConfirmDeleteUser" onclick="confirmDeleteUser()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Notifikasi Toast -->
     <div id="toast" class="fixed bottom-5 right-5 z-[70] bg-slate-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -1027,7 +1046,7 @@
         // State khusus Admin mengelola data user lain
         let managedUser = null;
         let allUsersList = [];
-
+        let pendingDeleteUser = null;
         function getActiveTargetUsername() {
             return managedUser ? managedUser.username : currentUser;
         }
@@ -1350,16 +1369,63 @@
                 container.innerHTML = allUsersList.map(u => {
                     const isActive = managedUser && managedUser.username === u.username;
                     return `
-                        <button onclick="selectUserToManage('${escapeHtml(u.username)}', '${section}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
-                            <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-user text-[10px]"></i><span class="truncate">${escapeHtml(u.name)}</span></span>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">User</span>
-                        </button>
+                        <div class="flex items-center gap-1">
+                            <button onclick="selectUserToManage('${escapeHtml(u.username)}', '${section}')" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition ${isActive ? 'bg-indigo-100 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'}">
+                                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-user text-[10px]"></i><span class="truncate">${escapeHtml(u.name)}</span></span>
+                                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 shrink-0">User</span>
+                            </button>
+                            <button onclick="requestDeleteUser('${escapeHtml(u.username)}', '${escapeHtml(u.name)}')" title="Hapus user & Spreadsheet di Drive" class="shrink-0 p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            </button>
+                        </div>
                     `;
                 }).join('');
             };
             renderList('manageUsersSubmenu', 'mapel');
             renderList('manageScheduleUsersSubmenu', 'jadwal');
             renderList('manageNotesUsersSubmenu', 'catatan');
+        }
+
+        function requestDeleteUser(username, name) {
+            if (!requireLogin() || profile.role !== 'admin') return;
+            pendingDeleteUser = { username, name };
+            const nameEl = document.getElementById('deleteUserTargetName');
+            if (nameEl) nameEl.textContent = name;
+            openModal('deleteUserConfirmModal');
+        }
+
+        function confirmDeleteUser() {
+            if (!pendingDeleteUser || !requireLogin() || profile.role !== 'admin') return;
+            const { username, name } = pendingDeleteUser;
+            const btn = document.getElementById('btnConfirmDeleteUser');
+            if (btn) btn.disabled = true;
+
+            showToast(`Menghapus data ${name}...`);
+            callGasApi('deleteUser', { username })
+                .then(res => {
+                    if (res && res.success) {
+                        delete accounts[username];
+                        localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(accounts));
+                        localStorage.removeItem(`bp_u_${username}_schedule`);
+                        localStorage.removeItem(`bp_u_${username}_subjects`);
+                        localStorage.removeItem(`bp_u_${username}_notes`);
+
+                        allUsersList = allUsersList.filter(u => u.username !== username);
+                        if (managedUser && managedUser.username === username) {
+                            exitAdminManageMode();
+                        }
+                        renderAdminUsersSubmenu();
+                        closeModal('deleteUserConfirmModal');
+                        showToast(res.message || `User ${name} berhasil dihapus`);
+                    } else {
+                        showToast(res ? res.message : 'Gagal menghapus user');
+                    }
+                })
+                .catch(() => showToast('Gagal terhubung ke server untuk menghapus user'))
+                .finally(() => {
+                    if (btn) btn.disabled = false;
+                    pendingDeleteUser = null;
+                });
         }
 
         function selectUserToManage(username, targetSection = 'mapel') {
